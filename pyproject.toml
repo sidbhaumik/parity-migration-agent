@@ -33,6 +33,9 @@ packages = ["src/parity"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# src/ on the path directly: macOS can flag the editable-install .pth file hidden, and
+# Python then skips it.
+pythonpath = ["src", "."]
 markers = [
     "mssql: needs the local SQL Server container (docker compose up -d); skipped if unreachable",
 ]

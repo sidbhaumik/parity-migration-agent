@@ -1,0 +1,22 @@
+# Hand-written reference translations of fixtures/legacy/procedures (01-07).
+# Used only to check the verification harness. The agent must never read this folder.
+name: parity_reference
+version: "0.1.0"
+config-version: 2
+profile: parity_reference
+
+model-paths: ["models"]
+target-path: target
+clean-targets: ["target"]
+
+flags:
+  send_anonymous_usage_stats: false
+
+models:
+  parity_reference:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: table

@@ -112,7 +112,7 @@ dynamic-SQL procedure ends NEEDS_HUMAN; cost is logged.
 | Phase | Status | Notes |
 |---|---|---|
 | 0 | done | uv project, layout, SQL Server 2022 in Docker (Rosetta, healthy in ~15s), pymssql `SELECT 1` passes. 8 tests, ruff clean. |
-| 1 | not started | |
+| 1 | done | `models.py` (Construct, DiffResult, Migration, `compute_status`; VERIFIED rejected without clean diffs). Retail schema, sample seed with 9 planted traps, 8 procedures, injection in 04 (lines 6-7); trap map in `fixtures/legacy/README.md`. Reference dbt project for 01-07 builds on DuckDB and matches the SQL Server output row for row on the sample seed (shared expected rows in `tests/fixture_expected.py`). 43 tests (5 `mssql`), ruff clean. Notes for later phases: sqlglot maps T-SQL `BIT` to DuckDB `BIT`, not `BOOLEAN`; DuckDB divides decimals in floating point; pytest sets `pythonpath` because macOS flags the editable `.pth` hidden. |
 | 2 | not started | |
 | 3 | not started | |
 | 4 | not started | |

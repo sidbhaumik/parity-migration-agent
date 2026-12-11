@@ -1,0 +1,18 @@
+version: 2
+
+sources:
+  - name: legacy
+    schema: dbo
+    description: Legacy source tables, loaded from the same seed data as SQL Server.
+    tables:
+      - name: customers
+      - name: products
+      - name: orders
+      - name: order_lines
+      - name: returns
+  - name: legacy_rpt
+    schema: rpt
+    description: Pre-existing state of legacy output tables that a procedure reads.
+    tables:
+      - name: dim_product
+        description: MERGE target as it was before usp_upsert_dim_product ran.

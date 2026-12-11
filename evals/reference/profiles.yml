@@ -1,0 +1,9 @@
+# Local DuckDB only. Point PARITY_DUCKDB_PATH at a scratch file that already holds the
+# legacy source tables (schemas dbo and rpt) before running dbt.
+parity_reference:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('PARITY_DUCKDB_PATH', 'target/reference.duckdb') }}"
+      threads: 1

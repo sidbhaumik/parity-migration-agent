@@ -1,0 +1,66 @@
+version: 2
+
+# Tests implied by the legacy logic: output primary keys and the CASE value sets.
+models:
+  - name: active_customers
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+      - name: signup_year
+        data_tests: [not_null]
+
+  - name: sales_by_region
+    columns:
+      - name: region
+        data_tests: [unique]
+      - name: gross_revenue
+        data_tests: [not_null]
+
+  - name: order_size_bands
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: channel
+        data_tests: [not_null]
+      - name: size_band
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["SMALL", "MEDIUM", "LARGE"]
+
+  - name: customer_net_value
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+      - name: value_tier
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["BRONZE", "SILVER", "GOLD"]
+
+  - name: top_products_by_category
+    columns:
+      - name: product_id
+        data_tests: [unique, not_null]
+      - name: sales_rank
+        data_tests: [not_null]
+
+  - name: dim_product
+    columns:
+      - name: product_id
+        data_tests: [unique, not_null]
+      - name: last_action
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["INSERT", "UPDATE", "RETIRE"]
+
+  - name: loyalty_points
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+      - name: tier
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["NONE", "SILVER", "GOLD", "PLATINUM"]

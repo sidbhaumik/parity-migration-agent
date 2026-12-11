@@ -20,6 +20,7 @@ out/
 target/
 dbt_packages/
 logs/
+.user.yml
 
 # OS
 .DS_Store
