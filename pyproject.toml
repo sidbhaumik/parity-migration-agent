@@ -1,0 +1,46 @@
+[project]
+name = "parity"
+version = "0.1.0"
+description = "Verified legacy SQL migration agent: T-SQL stored procedures to dbt, proven by data diff."
+readme = "CLAUDE.md"
+requires-python = ">=3.11"
+dependencies = [
+    "claude-agent-sdk",
+    "dbt-core",
+    "dbt-duckdb",
+    "duckdb",
+    "pydantic>=2",
+    "pymssql",
+    "sqlglot",
+    "typer",
+]
+
+[project.scripts]
+parity = "parity.cli:app"
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "ruff",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/parity"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "mssql: needs the local SQL Server container (docker compose up -d); skipped if unreachable",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["evals/reference", "out"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
