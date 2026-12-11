@@ -29,6 +29,7 @@ from parity.agent import (
 )
 from parity.analyze import ProcedureAnalysis
 from parity.models import Migration, ProcedureRun, RunReport, SessionRecord
+from parity.report.writer import write_reports
 from parity.routing import DEFAULT_TIERS, Routing, Tier, ladder
 from parity.tools.project import scaffold
 from parity.tools.server import build_server
@@ -48,7 +49,6 @@ OUT_OF_SCOPE = {
     "dynamic_sql": "builds and executes SQL from strings at run time; the statements it can "
     "produce cannot be analysed or verified statically",
 }
-REPORT_FILE = "migration.json"
 
 SessionRunner = Callable[
     [Workspace, ProcedureAnalysis, str, ClaudeAgentOptions], Awaitable[SessionStats]
@@ -205,7 +205,7 @@ async def migrate(
         comparison_rules=ws.rules.describe(),
         procedures=runs,
     )
-    (cfg.out_dir / REPORT_FILE).write_text(report.model_dump_json(indent=2))
+    write_reports(report, cfg.out_dir)
     return report
 
 

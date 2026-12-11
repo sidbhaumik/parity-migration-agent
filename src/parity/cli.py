@@ -95,5 +95,28 @@ def migrate(
     typer.echo(
         f"\n{counts['VERIFIED']} VERIFIED, {counts['MISMATCH']} MISMATCH, "
         f"{counts['NEEDS_HUMAN']} NEEDS_HUMAN. Total cost ${report.total_cost_usd:.2f}, "
-        f"wall time {report.wall_seconds:.0f}s. Report: {out / 'migration.json'}"
+        f"wall time {report.wall_seconds:.0f}s. Reports: {out / 'migration_report.md'}, "
+        f"{out / 'migration.json'}"
     )
+
+
+@app.command()
+def render(
+    report_json: Annotated[Path, typer.Argument(help="A migration.json from parity migrate.")],
+    out: Annotated[
+        Path | None, typer.Option("--out", help="Markdown file (default: next to the JSON).")
+    ] = None,
+) -> None:
+    """Rebuild migration_report.md from migration.json. No API calls."""
+    from pydantic import ValidationError
+
+    from parity.report import render_file
+
+    if not report_json.is_file():
+        raise typer.BadParameter(f"{report_json} does not exist")
+    try:
+        target = render_file(report_json, out)
+    except (ValidationError, ValueError) as exc:
+        typer.echo(f"error: {report_json} is not a valid migration.json: {exc}", err=True)
+        raise typer.Exit(2) from None
+    typer.echo(str(target))

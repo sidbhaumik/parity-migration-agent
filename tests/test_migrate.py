@@ -175,6 +175,8 @@ def test_migrate_end_to_end(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> 
     assert p01.turns == 7 and p01.duration_s == pytest.approx(1.2)
 
     saved = RunReport.model_validate_json((out / "migration.json").read_text())
+    md = (out / "migration_report.md").read_text()
+    assert "# Migration report" in md and "dbo.usp\\_dynamic\\_region\\_report" in md
     assert saved.counts() == {"VERIFIED": 2, "MISMATCH": 0, "NEEDS_HUMAN": 1}
     assert saved.seed_sets == ["sample:0", "typical:0", "nulls:0"]
     assert saved.routing == "auto" and saved.escalate
