@@ -91,3 +91,58 @@ def compute_status(*, built: bool, tests_passed: bool, diffs: list[DiffResult]) 
     if tests_passed and diffs and all(d.clean for d in diffs):
         return "VERIFIED"
     return "MISMATCH"
+
+
+class SessionRecord(BaseModel):
+    """One agent session on one procedure (a procedure has several when it escalates)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    model: str
+    effort: str
+    cost_usd: float = Field(default=0.0, ge=0)
+    turns: int = Field(default=0, ge=0)
+    duration_s: float = Field(default=0.0, ge=0)
+    attempts: int = Field(default=0, ge=0)
+    outcome: str = "not_run"  # SDK result subtype or "exception"
+    verified_when_left: bool = False  # last verification VERIFIED, nothing written after
+    errors: list[str] = Field(default_factory=list)
+
+
+class ProcedureRun(BaseModel):
+    """One procedure in a migration run: the migration plus what its sessions cost."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    migration: Migration
+    cost_usd: float = Field(default=0.0, ge=0)  # totals over sessions
+    turns: int = Field(default=0, ge=0)
+    duration_s: float = Field(default=0.0, ge=0)
+    session: str = "not_run"  # last session's outcome, "skipped" or "budget_exhausted"
+    sessions: list[SessionRecord] = Field(default_factory=list)
+    errors: list[str] = Field(default_factory=list)  # final verification errors
+
+
+class RunReport(BaseModel):
+    """Everything `parity migrate` produced, written to migration.json."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    parity_version: str
+    routing: str  # "auto" (analyzer-chosen tier, escalation) or "fixed"
+    escalate: bool
+    tiers: list[str]  # "model@effort", lowest first
+    started_at: str  # ISO 8601, UTC
+    wall_seconds: float = Field(ge=0)
+    max_attempts: int = Field(ge=1)
+    max_budget_usd: float | None = None
+    total_cost_usd: float = Field(ge=0)
+    seed_sets: list[str]
+    comparison_rules: list[str]
+    procedures: list[ProcedureRun]
+
+    def counts(self) -> dict[str, int]:
+        out = {"VERIFIED": 0, "MISMATCH": 0, "NEEDS_HUMAN": 0}
+        for p in self.procedures:
+            out[p.migration.status] += 1
+        return out

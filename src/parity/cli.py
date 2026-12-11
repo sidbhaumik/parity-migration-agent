@@ -1,5 +1,11 @@
 """Command-line interface for Parity."""
 
+from __future__ import annotations
+
+import asyncio
+from pathlib import Path
+from typing import Annotated
+
 import typer
 
 from parity import __version__
@@ -16,3 +22,78 @@ def main() -> None:
 def version() -> None:
     """Print the Parity version."""
     typer.echo(__version__)
+
+
+@app.command()
+def migrate(
+    legacy_dir: Annotated[Path, typer.Argument(help="Folder with schema.sql and procedures/.")],
+    out: Annotated[Path, typer.Option("--out", help="Output dbt project folder.")],
+    max_attempts: Annotated[
+        int, typer.Option(min=1, help="run_verification attempts per agent session.")
+    ] = 3,
+    max_budget_usd: Annotated[
+        float | None, typer.Option(min=0.0, help="Stop starting agent sessions past this cost.")
+    ] = None,
+    routing: Annotated[
+        str,
+        typer.Option(
+            help="auto: Opus 5.5 at medium for procedures with no hard constructs, high for "
+            "the rest, escalating to high on failure. fixed: --model and --effort for all."
+        ),
+    ] = "auto",
+    escalate: Annotated[
+        bool, typer.Option(help="auto routing: retry a failed procedure one tier up.")
+    ] = True,
+    model: Annotated[str, typer.Option(help="fixed routing: Claude model id.")] = (
+        "claude-opus-5-5"
+    ),
+    effort: Annotated[
+        str, typer.Option(help="fixed routing: low, medium, high, xhigh or max.")
+    ] = "high",
+    max_turns: Annotated[int, typer.Option(min=1, help="Agent turns per procedure.")] = 80,
+    only: Annotated[
+        list[str] | None,
+        typer.Option(help="Migrate only these procedures (name or file prefix such as 01)."),
+    ] = None,
+) -> None:
+    """Migrate every procedure in LEGACY_DIR and verify each against SQL Server."""
+    from parity.migrate import MigrateConfig
+    from parity.migrate import migrate as run_migrate
+    from parity.verify.mssql import MssqlUnavailable
+
+    if routing not in {"auto", "fixed"}:
+        raise typer.BadParameter("routing must be auto or fixed")
+    if effort not in {"low", "medium", "high", "xhigh", "max"}:
+        raise typer.BadParameter("effort must be low, medium, high, xhigh or max")
+    if not (legacy_dir / "schema.sql").is_file():
+        raise typer.BadParameter(f"{legacy_dir} has no schema.sql")
+    cfg = MigrateConfig(
+        legacy_dir=legacy_dir,
+        out_dir=out,
+        max_attempts=max_attempts,
+        max_budget_usd=max_budget_usd,
+        routing=routing,  # type: ignore[arg-type]
+        escalate=escalate,
+        model=model,
+        effort=effort,  # type: ignore[arg-type]
+        max_turns=max_turns,
+        only=tuple(only or ()),
+    )
+    try:
+        report = asyncio.run(run_migrate(cfg, log=lambda m: typer.echo(m, err=True)))
+    except (FileExistsError, ValueError, MssqlUnavailable) as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(2) from None
+    for p in report.procedures:
+        m = p.migration
+        tiers = " -> ".join(s.effort for s in p.sessions) or "-"
+        typer.echo(
+            f"{m.status:<12} {m.procedure:<40} effort={tiers} attempts={m.attempts} "
+            f"cost=${p.cost_usd:.2f} turns={p.turns} time={p.duration_s:.0f}s"
+        )
+    counts = report.counts()
+    typer.echo(
+        f"\n{counts['VERIFIED']} VERIFIED, {counts['MISMATCH']} MISMATCH, "
+        f"{counts['NEEDS_HUMAN']} NEEDS_HUMAN. Total cost ${report.total_cost_usd:.2f}, "
+        f"wall time {report.wall_seconds:.0f}s. Report: {out / 'migration.json'}"
+    )

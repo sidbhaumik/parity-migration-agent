@@ -26,6 +26,7 @@ from parity.verify.seeds import SeedSet
 DUCKDB_PATH_ENV = "PARITY_DUCKDB_PATH"
 _MODEL_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 _TEST_OK = {"pass", "warn"}
+_DB_COUNTER = itertools.count()
 
 
 @dataclass
@@ -55,14 +56,15 @@ class TargetRunner:
         self.project_dir = Path(project_dir)
         self.tables = dict(tables)
         self.work_dir = Path(work_dir)
-        self._counter = itertools.count()
 
     def run(self, seed: SeedSet, models: Sequence[str]) -> TargetResult:
         for m in models:
             if not _MODEL_NAME.match(m):
                 raise ValueError(f"invalid model name: {m!r}")
         self.work_dir.mkdir(parents=True, exist_ok=True)
-        db_path = self.work_dir / f"{seed.name}_{seed.seed}_{next(self._counter)}.duckdb"
+        # Unique per process: dbt-duckdb keeps DuckDB instances open by path, so a reused
+        # name would reopen the old database even after the file is deleted.
+        db_path = self.work_dir / f"{seed.name}_{seed.seed}_{next(_DB_COUNTER)}.duckdb"
         self._load(db_path, seed)
 
         select = " ".join(f"+{m}" for m in models)

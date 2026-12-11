@@ -10,9 +10,9 @@ from parity.verify import (
     LegacyProject,
     MssqlSettings,
     SeedSet,
-    default_seed_sets,
     load_legacy_project,
     run_legacy,
+    verification_seed_sets,
 )
 from parity.verify.mssql import MssqlUnavailable, connect, require_reachable
 
@@ -55,9 +55,7 @@ def seed_sets(legacy_project: LegacyProject) -> list[SeedSet]:
     """The sample plus two generated families (seeds 0 and 1). Bugs that only show on exact
     half cents or ties at the top of a ranking are caught on most seed numbers but not all,
     so claims rest on more than one."""
-    first = default_seed_sets(legacy_project, seed=0)
-    second = [s for s in default_seed_sets(legacy_project, seed=1) if s.name != "sample"]
-    return first + second
+    return verification_seed_sets(legacy_project, (0, 1))
 
 
 @pytest.fixture(scope="session")

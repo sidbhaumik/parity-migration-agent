@@ -21,6 +21,7 @@ from parity.verify.verifier import (
     load_legacy_project,
     model_name,
     run_legacy,
+    verification_seed_sets,
     verify_project,
 )
 
@@ -51,5 +52,6 @@ __all__ = [
     "model_name",
     "parse_schema",
     "run_legacy",
+    "verification_seed_sets",
     "verify_project",
 ]

@@ -71,6 +71,19 @@ def default_seed_sets(project: LegacyProject, seed: int = 0) -> list[SeedSet]:
     return sets
 
 
+def verification_seed_sets(project: LegacyProject, seeds: Sequence[int] = (0, 1)) -> list[SeedSet]:
+    """`sample` plus one generated family per seed number. Bugs that show only on exact half
+    cents or ties at the top of a ranking are caught on most seed numbers but not all, so a
+    VERIFIED claim rests on more than one."""
+    if not seeds:
+        raise ValueError("at least one seed number is needed")
+    first, *rest = seeds
+    sets = default_seed_sets(project, seed=first)
+    for n in rest:
+        sets += [s for s in default_seed_sets(project, seed=n) if s.name != "sample"]
+    return sets
+
+
 def model_name(output_table: str) -> str:
     """The dbt model that replaces legacy output table `schema.name`."""
     return output_table.split(".")[-1]
