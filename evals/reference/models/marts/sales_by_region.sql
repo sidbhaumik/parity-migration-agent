@@ -1,10 +1,11 @@
 -- 02 usp_sales_by_region
+-- SQL Server's UPPER keeps 'ß'; DuckDB maps it to 'ẞ', so it is mapped back.
 -- Inner joins drop orders with a NULL or unknown customer_id, as the procedure does.
 -- Revenue stays in exact decimal arithmetic (`* 0.01`, not `/ 100`, which DuckDB would do in
 -- floating point) and is rounded half away from zero to 2 places, like the insert into
 -- DECIMAL(12, 2).
 select
-    upper(ltrim(rtrim(c.region))) as region,
+    replace(upper(ltrim(rtrim(c.region))), 'ẞ', 'ß') as region,
     cast(count(distinct o.order_id) as integer) as order_count,
     cast(count(distinct c.customer_id) as integer) as customer_count,
     cast(sum(ol.quantity) as integer) as units_sold,
@@ -23,4 +24,4 @@ inner join {{ ref('stg_customers') }} as c
 inner join {{ ref('stg_order_lines') }} as ol
     on ol.order_id = o.order_id
 where not o.is_cancelled
-group by upper(ltrim(rtrim(c.region)))
+group by replace(upper(ltrim(rtrim(c.region))), 'ẞ', 'ß')

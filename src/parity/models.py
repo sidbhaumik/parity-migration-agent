@@ -42,13 +42,22 @@ class DiffResult(BaseModel):
     mismatched_rows: int = Field(ge=0)
     sample: list[dict[str, Any]] = Field(default_factory=list, max_length=MAX_SAMPLE_ROWS)
     clean: bool
+    key: list[str] = Field(default_factory=list)  # columns rows were matched on; [] = multiset
+    rules: list[str] = Field(default_factory=list)  # comparison rules applied, for the report
+    schema_mismatches: list[str] = Field(default_factory=list)  # missing/unexpected columns
+    aggregate_mismatches: list[str] = Field(default_factory=list)  # per-column diagnostics
 
     @model_validator(mode="after")
     def _clean_matches_counts(self) -> Self:
-        consistent = self.mismatched_rows == 0 and self.legacy_rows == self.target_rows
+        consistent = (
+            self.mismatched_rows == 0
+            and self.legacy_rows == self.target_rows
+            and not self.schema_mismatches
+        )
         if self.clean != consistent:
             raise ValueError(
-                "clean must be true exactly when mismatched_rows == 0 and row counts match"
+                "clean must be true exactly when mismatched_rows == 0, row counts match "
+                "and the schemas agree"
             )
         if self.clean and self.sample:
             raise ValueError("a clean diff cannot carry mismatch samples")

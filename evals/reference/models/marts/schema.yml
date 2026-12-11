@@ -49,11 +49,9 @@ models:
     columns:
       - name: product_id
         data_tests: [unique, not_null]
+      # Not accepted_values: rows the MERGE leaves alone keep whatever value they had.
       - name: last_action
-        data_tests:
-          - accepted_values:
-              arguments:
-                values: ["INSERT", "UPDATE", "RETIRE"]
+        data_tests: [not_null]
 
   - name: loyalty_points
     columns:
