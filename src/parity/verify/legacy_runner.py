@@ -90,7 +90,7 @@ class LegacyRunner:
                     self._cur.executemany(sql, [tuple(r) for r in data.rows])
                 except Exception as exc:
                     raise LegacyRunError(
-                        f"seed {seed.name}: loading {name} failed: {_message(exc)}"
+                        f"seed {seed.label}: loading {name} failed: {_message(exc)}"
                     ) from None
 
     def run(

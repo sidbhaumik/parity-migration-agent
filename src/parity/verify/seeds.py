@@ -63,6 +63,7 @@ _PREDICATE_TOKENS = frozenset(
      TokenType.LIKE, TokenType.IN}
 )  # fmt: skip
 _PREDICATE_WEIGHT = 5
+_COMPARED_ROWS = 3  # rows per column guaranteed to hold each compared literal
 
 
 @dataclass(frozen=True)
@@ -76,6 +77,11 @@ class SeedSet:
     name: str
     seed: int
     tables: dict[str, SeedTable]  # 'schema.table' -> rows
+
+    @property
+    def label(self) -> str:
+        """Unique across seed numbers: 'typical:0', 'nulls:1', 'sample:0'."""
+        return f"{self.name}:{self.seed}"
 
 
 # --- literals -------------------------------------------------------------------------------
@@ -200,7 +206,36 @@ class _Typical:
             keys = [(index + 1) * 100 + i for i in range(1, n + 1)]
         out = [list(self._row(table, pk, key, fk)) for key in keys]
         self._ensure_edge_references(table, pk, fk, out)
+        self._ensure_compared_literals(table, pk, fk, out)
         return [tuple(r) for r in out]
+
+    def _ensure_compared_literals(
+        self, table: Table, pk: str | None, fk: Mapping[str, str], rows: list[list[Value]]
+    ) -> None:
+        """Literals the procedures compare against (e.g. `status <> 'cancelled'`) appear in at
+        least `_COMPARED_ROWS` rows of every string column they fit, and only in rows whose
+        references all resolve, so the predicate is exercised after the joins too."""
+        compared = [k for k, w in self.literals.items() if w >= _PREDICATE_WEIGHT]
+        if not compared or len(rows) < 2 * _COMPARED_ROWS:
+            return
+        names = [c.name for c in table.columns]
+        parents = {c: set(self._parent_keys(p)) for c, p in fk.items() if c != pk}
+
+        def joinable(row: list[Value]) -> bool:
+            return all(row[names.index(c)] in keys for c, keys in parents.items())
+
+        protected = set(table.primary_key) | set(fk)
+        for col in table.columns:
+            if not col.is_string or col.name in protected:
+                continue
+            i = names.index(col.name)
+            for literal in compared:
+                if not _fits(col, literal):
+                    continue
+                have = sum(r[i] == literal and joinable(r) for r in rows)
+                spare = [r for r in rows if joinable(r) and r[i] not in compared]
+                for r in self.rng.sample(spare, k=max(0, min(_COMPARED_ROWS - have, len(spare)))):
+                    r[i] = literal
 
     def _ensure_edge_references(
         self, table: Table, pk: str | None, fk: Mapping[str, str], rows: list[list[Value]]
@@ -407,16 +442,25 @@ def _unicode(table: Table, col: Column, value: Value, rng: random.Random) -> Val
     return value
 
 
-def _spaces_and_case(table: Table, col: Column, value: Value, rng: random.Random) -> Value:
-    if not col.is_string or value is None:
-        return value
-    assert isinstance(value, str)
-    case = rng.choice([str.upper, str.lower, str.title, str.swapcase, str])
-    lead = " " if rng.random() < 0.5 else ""
-    trail = " " * rng.choice([0, 1, 1, 2])
-    core = case(value)
-    room = (col.length or len(core) + 3) - len(lead) - len(trail)
-    return lead + core[: max(room, 1)] + trail
+def _spaces_and_case(compared: Iterable[str]) -> Transform:
+    """Case and padding variants of every string. Literals the procedures compare against
+    rarely get a leading space: SQL Server's collation ignores case and trailing spaces but
+    not leading ones, so case/trailing variants are the ones that tell translations apart."""
+    folded = {c.lower() for c in compared}
+
+    def transform(table: Table, col: Column, value: Value, rng: random.Random) -> Value:
+        if not col.is_string or value is None:
+            return value
+        assert isinstance(value, str)
+        case = rng.choice([str.upper, str.lower, str.title, str.swapcase, str])
+        lead_p = 0.2 if value.strip().lower() in folded else 0.5
+        lead = " " if rng.random() < lead_p else ""
+        trail = " " * rng.choice([0, 1, 1, 2])
+        core = case(value)
+        room = (col.length or len(core) + 3) - len(lead) - len(trail)
+        return lead + core[: max(room, 1)] + trail
+
+    return transform
 
 
 def _duplicates(
@@ -448,7 +492,52 @@ def _duplicates(
                 src = rows[rng.randrange(i)]
                 rows[i] = [rows[i][j] if j in key_idx else src[j] for j in range(len(src))]
         out[name] = SeedTable(data.columns, tuple(tuple(r) for r in rows))
-    return out
+    return _clone_busiest_parents(out, tables, refs)
+
+
+def _clone_busiest_parents(
+    data: dict[str, SeedTable],
+    tables: Mapping[str, Table],
+    refs: Mapping[tuple[str, str], str],
+    clones: int = 2,
+) -> dict[str, SeedTable]:
+    """Duplicate entities: copy the parents with the most children under new keys, with
+    copies of their children. Each clone's aggregates tie exactly with its original, and the
+    busiest parents are the likeliest to rank first, so ties reach the top of rankings."""
+    rows = {n: [list(r) for r in t.rows] for n, t in data.items()}
+    for parent in [n for n in tables if n in rows]:
+        ptable = tables[parent]
+        if len(ptable.primary_key) != 1 or not ptable.column(ptable.primary_key[0]).is_int:
+            continue
+        pk_i = [c.name for c in ptable.columns].index(ptable.primary_key[0])
+        children = [(t, c) for (t, c), p in refs.items() if p == parent and t in rows]
+        if not children or not rows[parent]:
+            continue
+        counts: dict[Value, int] = {}
+        for t, c in children:
+            ci = [col.name for col in tables[t].columns].index(c)
+            for r in rows[t]:
+                counts[r[ci]] = counts.get(r[ci], 0) + 1
+        busiest = sorted(rows[parent], key=lambda r: (-counts.get(r[pk_i], 0), str(r[pk_i])))
+        used = [r[pk_i] for r in rows[parent]] + [k for k in counts if k is not None]
+        next_key = max(int(k) for k in used) + 1  # type: ignore[arg-type]  # past orphans too
+        for original in busiest[:clones]:
+            new_key = next_key
+            next_key += 1
+            rows[parent].append([new_key if j == pk_i else v for j, v in enumerate(original)])
+            for t, c in children:
+                table = tables[t]
+                names = [col.name for col in table.columns]
+                ci = names.index(c)
+                child_pk = table.primary_key[0] if len(table.primary_key) == 1 else None
+                ki = names.index(child_pk) if child_pk else None
+                for r in [r for r in rows[t] if r[ci] == original[pk_i]]:
+                    copy = list(r)
+                    copy[ci] = new_key
+                    if ki is not None and ki != ci:
+                        copy[ki] = max(int(x[ki]) for x in rows[t]) + 1  # type: ignore[arg-type]
+                    rows[t].append(copy)
+    return {n: SeedTable(data[n].columns, tuple(tuple(r) for r in rs)) for n, rs in rows.items()}
 
 
 # --- public API -----------------------------------------------------------------------------
@@ -466,6 +555,7 @@ def generate_seed_sets(
 ) -> list[SeedSet]:
     """The typical set and its edge-case variants for the given input tables."""
     by_name = {t.qualified: t for t in tables}
+    compared = [k for k, w in literals.items() if w >= _PREDICATE_WEIGHT]
     typical = _Typical(tables, literals, _rng("typical", seed)).build()
     typical = {t.qualified: typical[t.qualified] for t in tables}  # caller's table order
     builders: dict[str, Callable[[random.Random], dict[str, SeedTable]]] = {
@@ -477,7 +567,7 @@ def generate_seed_sets(
         "extreme_numbers": lambda rng: _map(typical, by_name, rng, _extreme_numbers),
         "half_cents": lambda rng: _map(typical, by_name, rng, _half_cents),
         "unicode": lambda rng: _map(typical, by_name, rng, _unicode),
-        "trailing_spaces": lambda rng: _map(typical, by_name, rng, _spaces_and_case),
+        "trailing_spaces": lambda rng: _map(typical, by_name, rng, _spaces_and_case(compared)),
     }
     return [SeedSet(n, seed, builders[n](_rng(n, seed))) for n in names]
 

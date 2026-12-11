@@ -22,7 +22,7 @@ from parity.verify.schema import Table, parse_schema
 from parity.verify.seeds import SeedSet, generate_seed_sets, harvest_literals, load_sql_seed
 from parity.verify.target_runner import TargetRunner
 
-# seed set -> procedure -> output table -> rows
+# seed set label -> procedure -> output table -> rows
 LegacyOutputs = dict[str, dict[str, dict[str, TableData]]]
 
 
@@ -98,7 +98,7 @@ def run_legacy(
                     runner.load(seed, only=stale)
                 per_seed[a.name] = runner.run(a.name, a.outputs)  # type: ignore[arg-type]
                 dirty |= set(a.outputs)
-            out[seed.name] = per_seed
+            out[seed.label] = per_seed
     return out
 
 
@@ -165,18 +165,18 @@ def verify_project(
             mine = models[a.name]
             if not all(m in target.outputs for m in mine):
                 p.built = False
-                p.errors += [f"{seed.name}: {msg}" for msg in target.messages]
+                p.errors += [f"{seed.label}: {msg}" for msg in target.messages]
             failing = [t for m in mine for t in target.failed_tests.get(m, [])]
             if failing:
                 p.tests_passed = False
-                p.errors += [f"{seed.name}: dbt test failed: {t}" for t in failing]
-            legacy = legacy_outputs[seed.name][a.name]  # type: ignore[index]
+                p.errors += [f"{seed.label}: dbt test failed: {t}" for t in failing]
+            legacy = legacy_outputs[seed.label][a.name]  # type: ignore[index]
             for table in a.outputs:
                 p.diffs.append(
                     diff_table(
                         legacy[table],
                         target.outputs.get(model_name(table)),
-                        seed_set=seed.name,
+                        seed_set=seed.label,
                         table=table,
                         key=list(project.tables[table].primary_key),
                         rules=rules,

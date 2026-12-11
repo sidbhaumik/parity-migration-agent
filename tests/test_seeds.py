@@ -161,6 +161,17 @@ def test_typical_exercises_joins(seed_sets: dict[str, SeedSet]) -> None:
     assert len(s.tables["dbo.order_lines"].rows) > len(s.tables["dbo.orders"].rows)
 
 
+@pytest.mark.parametrize("seed", range(10))
+def test_compared_literal_reaches_joinable_rows(seed: int) -> None:
+    """`status <> 'cancelled'` must have cancelled orders that join a known customer."""
+    s = generate_seed_sets(INPUT_TABLES, LITERALS, seed=seed, names=["typical"])[0]
+    customers = set(_values(s, "dbo.customers", "customer_id"))
+    orders = s.tables["dbo.orders"]
+    status_i, cust_i = orders.columns.index("status"), orders.columns.index("customer_id")
+    joined = [r for r in orders.rows if r[status_i] == "cancelled" and r[cust_i] in customers]
+    assert len(joined) >= 3
+
+
 def test_typical_has_repeated_group_values(seed_sets: dict[str, SeedSet]) -> None:
     regions = Counter(_values(seed_sets["typical"], "dbo.customers", "region"))
     assert max(regions.values()) >= 2
@@ -196,6 +207,13 @@ def test_duplicates(seed_sets: dict[str, SeedSet]) -> None:
     t = s.tables["dbo.order_lines"]
     non_key = Counter(r[1:] for r in t.rows)
     assert max(non_key.values()) >= 2
+    # Cloned entities: products whose line sets are identical apart from keys.
+    products = s.tables["dbo.products"]
+    assert len(products.rows) > len(seed_sets["typical"].tables["dbo.products"].rows)
+    clone = products.rows[-1]
+    original = next(r for r in products.rows if r[1:] == clone[1:] and r[0] != clone[0])
+    lines_of = lambda pid: sorted(r[1:2] + r[3:] for r in t.rows if r[2] == pid)  # noqa: E731
+    assert lines_of(clone[0]) == lines_of(original[0]) and lines_of(clone[0])
 
 
 def test_boundary_dates(seed_sets: dict[str, SeedSet]) -> None:

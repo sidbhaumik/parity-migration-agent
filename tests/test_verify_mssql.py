@@ -22,10 +22,15 @@ pytestmark = pytest.mark.mssql
 
 
 def test_seed_family(seed_sets: list[SeedSet]) -> None:
-    assert [s.name for s in seed_sets] == [
-        "sample", "typical", "nulls", "duplicates", "empty", "boundary_dates",
+    generated = [
+        "typical", "nulls", "duplicates", "empty", "boundary_dates",
         "extreme_numbers", "half_cents", "unicode", "trailing_spaces",
     ]  # fmt: skip
+    assert [s.label for s in seed_sets] == [
+        "sample:0",
+        *(f"{n}:0" for n in generated),
+        *(f"{n}:1" for n in generated),
+    ]
 
 
 def test_every_procedure_runs_on_every_seed_set(
@@ -34,12 +39,12 @@ def test_every_procedure_runs_on_every_seed_set(
     procs = {a.name for a in legacy_project.analyses}
     assert len(procs) == 8
     for s in seed_sets:
-        assert set(legacy_outputs[s.name]) == procs, s.name
+        assert set(legacy_outputs[s.label]) == procs, s.label
 
 
 def test_legacy_sample_matches_hand_computed_rows(legacy_outputs: LegacyOutputs) -> None:
     for proc, (table, columns, expected) in EXPECTED.items():
-        actual = legacy_outputs["sample"][f"dbo.{proc}"][f"rpt.{table}"]
+        actual = legacy_outputs["sample:0"][f"dbo.{proc}"][f"rpt.{table}"]
         d = diff_table(
             TableData(columns=columns, rows=tuple(expected)),
             actual,
@@ -52,7 +57,7 @@ def test_legacy_sample_matches_hand_computed_rows(legacy_outputs: LegacyOutputs)
 
 
 def test_generated_sets_exercise_every_procedure(legacy_outputs: LegacyOutputs) -> None:
-    for proc, outputs in legacy_outputs["typical"].items():
+    for proc, outputs in legacy_outputs["typical:0"].items():
         assert any(t.rows for t in outputs.values()), f"typical seed gives {proc} no rows"
 
 
@@ -83,7 +88,7 @@ def test_reference_is_verified_on_every_seed_set(
     bad = [(d.seed_set, d.table, d.sample[:2], d.schema_mismatches) for d in r.diffs if not d.clean]
     assert r.status == "VERIFIED", (r.errors, bad)
     assert r.built and r.tests_passed
-    assert {d.seed_set for d in r.diffs} == {s.name for s in seed_sets}
+    assert {d.seed_set for d in r.diffs} == {s.label for s in seed_sets}
     assert r.models == [REFERENCE_MODELS[proc]]
     assert all(d.rules for d in r.diffs)
 

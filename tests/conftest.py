@@ -52,7 +52,12 @@ def legacy_project() -> LegacyProject:
 
 @pytest.fixture(scope="session")
 def seed_sets(legacy_project: LegacyProject) -> list[SeedSet]:
-    return default_seed_sets(legacy_project, seed=0)
+    """The sample plus two generated families (seeds 0 and 1). Bugs that only show on exact
+    half cents or ties at the top of a ranking are caught on most seed numbers but not all,
+    so claims rest on more than one."""
+    first = default_seed_sets(legacy_project, seed=0)
+    second = [s for s in default_seed_sets(legacy_project, seed=1) if s.name != "sample"]
+    return first + second
 
 
 @pytest.fixture(scope="session")
