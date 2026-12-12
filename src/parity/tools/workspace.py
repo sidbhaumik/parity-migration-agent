@@ -189,7 +189,7 @@ class Workspace:
     def write_model(self, path: str, content: str) -> dict[str, Any]:
         target = self._path(path)
         try:
-            check_model_content(content)
+            check_model_content(content, path)
         except GuardError as exc:
             raise ToolError(str(exc)) from None
         target.parent.mkdir(parents=True, exist_ok=True)

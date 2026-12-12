@@ -1155,6 +1155,7 @@ dependencies = [
     { name = "duckdb" },
     { name = "pydantic" },
     { name = "pymssql" },
+    { name = "pyyaml" },
     { name = "sqlglot" },
     { name = "typer" },
 ]
@@ -1173,6 +1174,7 @@ requires-dist = [
     { name = "duckdb" },
     { name = "pydantic", specifier = ">=2" },
     { name = "pymssql" },
+    { name = "pyyaml" },
     { name = "sqlglot" },
     { name = "typer" },
 ]
