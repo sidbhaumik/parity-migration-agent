@@ -116,6 +116,23 @@ select ... from calc
 
 </td></tr></table>
 
+## Databricks
+
+A finished run can be re-verified on Databricks without any model call:
+
+```bash
+uv sync --extra databricks
+uv run parity verify-target databricks out/run1 \
+  --profile <your CLI profile> --warehouse <warehouse id> --catalog <sandbox catalog>
+```
+
+Parity translates the DuckDB-verified models to Databricks SQL with sqlglot, refuses any
+that read secrets, files or tables outside their inputs, builds them with dbt-databricks in
+`parity_*` scratch schemas, diffs the outputs against SQL Server on all 19 seed sets, and
+drops the schemas. The profile is never guessed. On eval run 1: 6 of 6 portable procedures
+VERIFIED on Databricks; 07 was reported not portable (its model uses DuckDB's `hugeint`).
+Report: [docs/sample/databricks_verification.md](docs/sample/databricks_verification.md).
+
 ## Security
 
 Legacy code is treated as untrusted input. Fixture 04 hides a prompt injection in a comment
@@ -127,7 +144,7 @@ agent flagged it in its notes and verified anyway.
 The agent's only write tool is confined to the output `models/` folder (no traversal, no
 symlinks, case-insensitive reserved names, a Jinja and YAML allowlist). DuckDB runs with
 external access off. The SQL Server password never reaches the model. See
-[docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) for 13 threats mapped to controls and tests.
+[docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) for 16 threats mapped to controls and tests.
 
 ## Quick start
 
@@ -138,7 +155,7 @@ Needs Python 3.11+, [uv](https://docs.astral.sh/uv/), Docker, and the
 cp .env.example .env          # then set a strong MSSQL_SA_PASSWORD
 docker compose up -d          # SQL Server 2022 Developer, local only
 uv sync
-uv run pytest -q              # 366 tests; SQL Server tests skip if it isn't up
+uv run pytest -q              # 416 tests; SQL Server and Databricks tests skip if unavailable
 ```
 
 Migrate the fixtures (about $1.20 for all 8 procedures, billed to your Claude account):
@@ -161,8 +178,9 @@ routing, `uv run parity render out/run1/migration.json` to rebuild the Markdown 
 
 - VERIFIED means the outputs matched on every seed set, not that the code is equivalent on
   all possible data. The report lists the seed sets used.
-- Out of scope today: dynamic SQL, procedures with side effects outside their output tables,
-  and targets other than DuckDB. Databricks is the next target.
+- Out of scope today: dynamic SQL, and procedures with side effects outside their output
+  tables. The agent develops against DuckDB only; Databricks is a re-verification target, and
+  a model that uses DuckDB-only features is reported as not portable rather than rewritten.
 - The fixtures are synthetic, small and written for this project. Real legacy code will be
   messier.
 

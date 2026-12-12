@@ -16,6 +16,10 @@ dependencies = [
     "typer",
 ]
 
+[project.optional-dependencies]
+# Verify finished migrations on Databricks: uv sync --extra databricks
+databricks = ["dbt-databricks"]
+
 [project.scripts]
 parity = "parity.cli:app"
 
@@ -40,6 +44,7 @@ pythonpath = ["src", "."]
 markers = [
     "mssql: needs the local SQL Server container (docker compose up -d); skipped if unreachable",
     "sdk: starts the Claude Code CLI (no prompt, nothing billed); skipped if it cannot start",
+    "databricks: runs on a real Databricks SQL warehouse (billed); skipped unless PARITY_DATABRICKS_* are set",
 ]
 
 [tool.ruff]

@@ -9,7 +9,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Self
+from typing import Any, Self
 
 from pydantic import BaseModel, ConfigDict, model_validator
 
@@ -158,13 +158,16 @@ def verify_project(
     work_dir: Path,
     rules: CompareRules | None = None,
     stop_on_failure: bool = False,
+    runner: Any = None,
 ) -> list[VerificationResult]:
     """Verify each procedure's dbt models against its legacy outputs on every seed set.
 
     One dbt run per seed set covers all the procedures' models. With `stop_on_failure`, a
-    procedure stops at its first failing seed set (enough to prove it is not VERIFIED)."""
+    procedure stops at its first failing seed set (enough to prove it is not VERIFIED).
+    `runner` defaults to the local DuckDB TargetRunner; anything with the same `run(seed,
+    models) -> TargetResult` works (the Databricks runner)."""
     rules = rules or CompareRules()
-    runner = TargetRunner(project_dir, project.tables, work_dir)
+    runner = runner or TargetRunner(project_dir, project.tables, work_dir)
     models = {a.name: [model_name(t) for t in a.outputs] for a in analyses}
     progress = {a.name: _Progress() for a in analyses}
     for seed in seeds:

@@ -127,3 +127,55 @@ def render(
         typer.echo(f"error: {report_json} is not a valid migration.json: {exc}", err=True)
         raise typer.Exit(2) from None
     typer.echo(str(target))
+
+
+@app.command("verify-target")
+def verify_target(
+    target: Annotated[str, typer.Argument(help="Target engine. Only 'databricks' for now.")],
+    run_dir: Annotated[Path, typer.Argument(help="A finished `parity migrate` output folder.")],
+    profile: Annotated[
+        str, typer.Option(help="Databricks CLI profile to use. Required; never guessed.")
+    ],
+    warehouse: Annotated[str, typer.Option(help="SQL warehouse id (databricks warehouses list).")],
+    catalog: Annotated[
+        str, typer.Option(help="Catalog for the scratch schemas (created and dropped per run).")
+    ],
+    legacy_dir: Annotated[
+        Path, typer.Option("--legacy", help="Folder with schema.sql and procedures/.")
+    ] = Path("fixtures/legacy"),
+    quick: Annotated[
+        bool, typer.Option(help="Smoke test on 3 seed sets instead of all of them.")
+    ] = False,
+) -> None:
+    """Re-verify a run's DuckDB-verified models on Databricks. No model calls.
+
+    Models are translated with sqlglot, guarded, built with dbt-databricks in scratch schemas
+    and diffed against SQL Server. The scratch schemas are dropped at the end."""
+    from parity.verify.mssql import MssqlUnavailable
+
+    if target != "databricks":
+        raise typer.BadParameter("only 'databricks' is supported")
+    if not (run_dir / "migration.json").is_file():
+        raise typer.BadParameter(f"{run_dir} has no migration.json")
+    try:
+        from parity.verify.databricks import DatabricksSettings, DatabricksUnavailable
+        from parity.verify_target import verify_on_databricks, write_target_reports
+    except ImportError as exc:
+        typer.echo(f"error: {exc.name} is missing; run: uv sync --extra databricks", err=True)
+        raise typer.Exit(2) from None
+    try:
+        settings = DatabricksSettings(profile=profile, warehouse_id=warehouse, catalog=catalog)
+        report = verify_on_databricks(run_dir, legacy_dir, settings, quick=quick,
+                                      log=lambda m: typer.echo(m, err=True))  # fmt: skip
+    except (ValueError, MssqlUnavailable, DatabricksUnavailable) as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(2) from None
+    j, m = write_target_reports(report, run_dir)
+    c = report.counts()
+    typer.echo(f"{c['VERIFIED']} VERIFIED, {c['MISMATCH']} MISMATCH, {c['NEEDS_HUMAN']} "
+               f"NEEDS_HUMAN, {c['NOT_PORTABLE']} NOT_PORTABLE on Databricks. "
+               f"Reports: {m}, {j}")  # fmt: skip
+    if report.schemas_left:
+        typer.echo(f"WARNING: scratch schemas not dropped: {', '.join(report.schemas_left)}",
+                   err=True)  # fmt: skip
+        raise typer.Exit(1)
