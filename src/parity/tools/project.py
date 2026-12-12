@@ -11,7 +11,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 from pathlib import Path
 
-from parity.verify.schema import Table
+from parity.verify.schema import Table, slug
 
 PROFILE = "parity_migration"
 
@@ -61,7 +61,12 @@ PROFILES = f"""\
 
 
 def source_name(schema: str) -> str:
-    return SOURCE_NAMES.get(schema, f"legacy_{schema}")
+    return SOURCE_NAMES.get(schema, f"legacy_{slug(schema)}")
+
+
+def source_table(table: Table) -> str:
+    """The table's name in sources.yml (`etl cutoff` -> `etl_cutoff`)."""
+    return slug(table.name)
 
 
 def sources_yml(tables: Iterable[Table]) -> str:
@@ -72,7 +77,11 @@ def sources_yml(tables: Iterable[Table]) -> str:
              "", "sources:"]  # fmt: skip
     for schema, members in by_schema.items():
         lines += [f"  - name: {source_name(schema)}", f"    schema: {schema}", "    tables:"]
-        lines += [f"      - name: {t.name}" for t in members]
+        for t in members:
+            lines.append(f"      - name: {source_table(t)}")
+            if source_table(t) != t.name:  # e.g. [ETL Cutoff]: keep the real, quoted name
+                lines += [f'        identifier: "{t.name}"', "        quoting:",
+                          "          identifier: true"]  # fmt: skip
     return "\n".join(lines) + "\n"
 
 

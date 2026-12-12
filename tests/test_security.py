@@ -349,3 +349,11 @@ def test_no_tool_result_mentions_the_reference_models(tmp_path: Path, project, l
     for name in ("read_procedure", "analyze", "transpile", "list_models"):
         text = json.dumps(asyncio.run(tools[name].handler({})))
         assert "evals/reference" not in text and str(REFERENCE_DIR) not in text
+
+
+def test_guard_allows_procedure_parameters_but_nothing_wider() -> None:
+    check_model_content("select '{{ var('TableName') }}' as t", "marts/a.sql")
+    for bad in ("{{ var('x', env_var('HOME')) }}", "{{ var(name) }}", "{{ var('a b') }}",
+                "{{ var('x') ~ env_var('HOME') }}"):  # fmt: skip
+        with pytest.raises(GuardError):
+            check_model_content(f"select {bad}", "marts/a.sql")

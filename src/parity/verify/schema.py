@@ -15,6 +15,8 @@ _GO = re.compile(r"^\s*GO\s*$", re.IGNORECASE | re.MULTILINE)
 _INT_TYPES = frozenset({"INT", "BIGINT", "SMALLINT", "TINYINT"})
 _STRING_TYPES = frozenset({"VARCHAR", "NVARCHAR", "CHAR", "NCHAR"})
 _DECIMAL_TYPES = frozenset({"DECIMAL", "NUMERIC"})
+_DATETIME_TYPES = frozenset({"DATETIME2", "DATETIME", "SMALLDATETIME"})
+_BINARY_TYPES = frozenset({"VARBINARY", "BINARY"})
 
 
 @dataclass(frozen=True)
@@ -25,6 +27,7 @@ class Column:
     length: int | None = None  # strings; None for MAX
     precision: int | None = None  # decimals
     scale: int | None = None
+    type_sql: str = ""  # the declared T-SQL type, e.g. 'NVARCHAR(50)' ('' means `type`)
 
     @property
     def is_int(self) -> bool:
@@ -50,6 +53,14 @@ class Column:
     def is_bool(self) -> bool:
         return self.type == "BIT"
 
+    @property
+    def is_datetime(self) -> bool:
+        return self.type in _DATETIME_TYPES
+
+    @property
+    def is_binary(self) -> bool:
+        return self.type in _BINARY_TYPES
+
 
 @dataclass(frozen=True)
 class Table:
@@ -58,6 +69,7 @@ class Table:
     columns: tuple[Column, ...]
     primary_key: tuple[str, ...]
     ddl: str  # the CREATE TABLE statement, T-SQL
+    identity: str | None = None  # the IDENTITY column, if any (seed loads set it explicitly)
 
     @property
     def qualified(self) -> str:
@@ -68,6 +80,12 @@ class Table:
             if c.name == name:
                 return c
         raise KeyError(f"{self.qualified} has no column {name}")
+
+
+def slug(name: str) -> str:
+    """A dbt-safe name: lower case, anything but letters, digits and `_` replaced
+    (`ETL Cutoff` -> `etl_cutoff`)."""
+    return re.sub(r"[^a-z0-9_]+", "_", name.lower()).strip("_") or "x"
 
 
 def split_batches(sql: str) -> list[str]:
@@ -96,7 +114,14 @@ def _column(cd: exp.ColumnDef, pk: set[str]) -> Column:
     elif type_name in _DECIMAL_TYPES:
         precision = args[0] if args else 18
         scale = args[1] if len(args) > 1 else 0
-    return Column(cd.name, type_name, nullable, length, precision, scale)
+    return Column(cd.name, type_name, nullable, length, precision, scale, kind.sql(dialect="tsql"))
+
+
+def _constraint_primary_key(node: exp.Constraint) -> list[str] | None:
+    """Columns of `CONSTRAINT name PRIMARY KEY [NON]CLUSTERED (a ASC, b ASC)`, else None."""
+    if not any(isinstance(e, exp.PrimaryKeyColumnConstraint) for e in node.expressions):
+        return None
+    return [c.name for c in node.find_all(exp.Column)]
 
 
 def _table(create: exp.Create) -> Table:
@@ -110,7 +135,9 @@ def _table(create: exp.Create) -> Table:
     ]
     for e in schema_node.expressions:  # table-level PRIMARY KEY (a, b)
         if isinstance(e, exp.PrimaryKey):
-            pk = [c.name for c in e.expressions]
+            pk = [c.name if isinstance(c, exp.Column) else c.this.name for c in e.expressions]
+        elif isinstance(e, exp.Constraint) and (named := _constraint_primary_key(e)):
+            pk = named
     pk_set = set(pk)
     return Table(
         schema=(tbl.db or "dbo").lower(),
@@ -118,6 +145,17 @@ def _table(create: exp.Create) -> Table:
         columns=tuple(_column(cd, pk_set) for cd in defs),
         primary_key=tuple(pk),
         ddl=create.sql(dialect="tsql"),
+        identity=next(
+            (
+                cd.name
+                for cd in defs
+                if any(
+                    isinstance(c.kind, exp.GeneratedAsIdentityColumnConstraint)
+                    for c in cd.constraints
+                )
+            ),
+            None,
+        ),
     )
 
 
@@ -156,13 +194,39 @@ def infer_references(tables: Iterable[Table]) -> dict[tuple[str, str], str]:
     return refs
 
 
+def _bracket(name: str) -> str:
+    return "[" + name.replace("]", "]]") + "]"
+
+
+def plain_ddl(table: Table) -> str:
+    """T-SQL CREATE TABLE with only names, types, nullability and a single-column primary
+    key (`duckdb_ddl` adds composite keys, which sqlglot would give sort orders): no
+    defaults, sequences, identity, constraint names, clustering or storage options, which
+    only matter to SQL Server. Seed loads supply every value, keys included."""
+    single = len(table.primary_key) == 1
+    cols = []
+    for c in table.columns:
+        # DATETIME2(n) would become DuckDB's nanosecond TIMESTAMP(n), which ends in 2262;
+        # plain TIMESTAMP (microseconds) holds the full 0001-9999 range.
+        type_sql = c.type if c.is_datetime else (c.type_sql or c.type)
+        text = f"{_bracket(c.name)} {type_sql} {'NULL' if c.nullable else 'NOT NULL'}"
+        if single and c.name == table.primary_key[0]:
+            text += " PRIMARY KEY"
+        cols.append(text)
+    return f"CREATE TABLE {_bracket(table.schema)}.{_bracket(table.name)} ({', '.join(cols)})"
+
+
 def duckdb_ddl(tables: Iterable[Table]) -> str:
     """DuckDB DDL for the tables (schemas created first), via the Phase 2 transpiler."""
     tables = list(tables)
-    parts = [f"create schema if not exists {s};" for s in sorted({t.schema for t in tables})]
+    parts = [f'create schema if not exists "{s}";' for s in sorted({t.schema for t in tables})]
     for t in tables:
-        result = transpile_sql(t.ddl)
+        result = transpile_sql(plain_ddl(t))
         if result.duckdb is None:
             raise ValueError(f"cannot translate DDL for {t.qualified}: {result.reasons}")
-        parts.append(result.duckdb + ";")
+        ddl = result.duckdb
+        if len(t.primary_key) > 1:
+            keys = ", ".join('"' + k.replace('"', '""') + '"' for k in t.primary_key)
+            ddl = ddl[: ddl.rindex(")")] + f", PRIMARY KEY ({keys}))"
+        parts.append(ddl + ";")
     return "\n".join(parts)

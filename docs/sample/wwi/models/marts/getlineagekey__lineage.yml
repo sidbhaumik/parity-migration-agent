@@ -1,0 +1,25 @@
+version: 2
+models:
+  - name: getlineagekey__lineage
+    columns:
+      - name: "Lineage Key"
+        quote: true
+        data_tests:
+          - unique
+          - not_null
+      - name: "Data Load Started"
+        quote: true
+        data_tests:
+          - not_null
+      - name: "Table Name"
+        quote: true
+        data_tests:
+          - not_null
+      - name: "Was Successful"
+        quote: true
+        data_tests:
+          - not_null
+      - name: "Source System Cutoff Time"
+        quote: true
+        data_tests:
+          - not_null

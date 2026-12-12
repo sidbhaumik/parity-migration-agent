@@ -1,0 +1,10 @@
+version: 2
+models:
+  - name: migratestagedcustomerdata__etl_cutoff
+    columns:
+      - name: "Table Name"
+        quote: true
+        data_tests: [not_null, unique]
+      - name: "Cutoff Time"
+        quote: true
+        data_tests: [not_null]

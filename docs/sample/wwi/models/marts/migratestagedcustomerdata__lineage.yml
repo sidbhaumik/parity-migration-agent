@@ -1,0 +1,7 @@
+version: 2
+models:
+  - name: migratestagedcustomerdata__lineage
+    columns:
+      - name: "Lineage Key"
+        quote: true
+        data_tests: [not_null, unique]

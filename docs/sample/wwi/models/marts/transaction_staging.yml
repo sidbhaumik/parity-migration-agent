@@ -1,0 +1,22 @@
+version: 2
+models:
+  - name: transaction_staging
+    columns:
+      - name: "Transaction Staging Key"
+        quote: true
+        data_tests: [unique, not_null]
+      - name: "Customer Key"
+        quote: true
+        data_tests: [not_null]
+      - name: "Bill To Customer Key"
+        quote: true
+        data_tests: [not_null]
+      - name: "Supplier Key"
+        quote: true
+        data_tests: [not_null]
+      - name: "Transaction Type Key"
+        quote: true
+        data_tests: [not_null]
+      - name: "Payment Method Key"
+        quote: true
+        data_tests: [not_null]

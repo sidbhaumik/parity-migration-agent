@@ -1,0 +1,19 @@
+version: 2
+models:
+  - name: movement_staging
+    columns:
+      - name: "Movement Staging Key"
+        quote: true
+        data_tests: [unique, not_null]
+      - name: "Stock Item Key"
+        quote: true
+        data_tests: [not_null]
+      - name: "Customer Key"
+        quote: true
+        data_tests: [not_null]
+      - name: "Supplier Key"
+        quote: true
+        data_tests: [not_null]
+      - name: "Transaction Type Key"
+        quote: true
+        data_tests: [not_null]

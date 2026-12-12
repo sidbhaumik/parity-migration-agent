@@ -1,0 +1,7 @@
+version: 2
+models:
+  - name: migratestagedtransactiondata__etl_cutoff
+    columns:
+      - name: "Table Name"
+        quote: true
+        data_tests: [unique, not_null]

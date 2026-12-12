@@ -1,0 +1,7 @@
+version: 2
+models:
+  - name: transaction
+    columns:
+      - name: "Transaction Key"
+        quote: true
+        data_tests: [not_null]

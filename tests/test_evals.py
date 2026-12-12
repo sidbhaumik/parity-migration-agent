@@ -83,7 +83,7 @@ def test_honest_run_scores_no_false_verified(tmp_path: Path) -> None:
     assert score.failed_attempts == 2 and score.edge_caught == 1
     assert score.edge_catch_rate == 0.5
     assert score.catches_by_seed_set == {"nulls": 1, "typical": 1}
-    assert "False VERIFIED on 9 fresh seed sets: 0" in format_score(score)
+    assert "False VERIFIED on 9 fresh seed sets (truth: reference): 0" in format_score(score)
 
 
 def test_broken_verified_model_is_a_false_verified(tmp_path: Path) -> None:

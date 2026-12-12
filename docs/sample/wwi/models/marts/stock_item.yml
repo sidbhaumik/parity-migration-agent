@@ -1,0 +1,13 @@
+version: 2
+models:
+  - name: stock_item
+    columns:
+      - name: "Stock Item Key"
+        quote: true
+        data_tests: [not_null, unique]
+      - name: "WWI Stock Item ID"
+        quote: true
+        data_tests: [not_null]
+      - name: "Lineage Key"
+        quote: true
+        data_tests: [not_null]

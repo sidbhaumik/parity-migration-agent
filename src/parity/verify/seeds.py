@@ -9,21 +9,24 @@ have rows on both sides. Edge-case sets are transformations of the typical set.
 
 from __future__ import annotations
 
+import dataclasses
 import random
 import re
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta
 from decimal import Decimal
+from typing import Any
 
 import sqlglot
 from sqlglot import exp
 from sqlglot.tokens import TokenType
 
 from parity.analyze.splitter import tokenize
+from parity.verify.config import SeedRow
 from parity.verify.schema import Column, Table, infer_references
 
-Value = int | Decimal | str | date | bool | None
+Value = int | Decimal | str | date | datetime | bool | bytes | None
 Row = tuple[Value, ...]
 
 SEED_SET_NAMES = (
@@ -64,6 +67,10 @@ _PREDICATE_TOKENS = frozenset(
 )  # fmt: skip
 _PREDICATE_WEIGHT = 5
 _COMPARED_ROWS = 3  # rows per column guaranteed to hold each compared literal
+_DATETIME_LITERAL = re.compile(
+    r"^(\d{4})-?(\d{2})-?(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,7}))?)?)?$"
+)
+_HARVESTED_DATETIME_P = 0.3  # share of datetime values drawn from the procedures' literals
 
 
 @dataclass(frozen=True)
@@ -104,6 +111,34 @@ def harvest_literals(procedure_sqls: Iterable[str]) -> dict[str, int]:
             weight = _PREDICATE_WEIGHT if prev in _PREDICATE_TOKENS else 1
             weights[text] = weights.get(text, 0) + weight
     return dict(sorted(weights.items()))
+
+
+def parse_datetime_literal(text: str) -> datetime | None:
+    """A T-SQL date/time string literal ('99991231 23:59:59.9999999', '2016-01-01') as a
+    datetime, or None. Seven fractional digits are cut to six; all nines stay the maximum."""
+    m = _DATETIME_LITERAL.match(text.strip())
+    if not m:
+        return None
+    y, mo, d, hh, mm, ss, frac = m.groups()
+    digits = (frac or "").ljust(7, "0")
+    micro = 999_999 if digits == "9999999" else int(digits[:6])
+    try:
+        return datetime(int(y), int(mo), int(d), int(hh or 0), int(mm or 0), int(ss or 0), micro)
+    except ValueError:
+        return None
+
+
+def harvest_datetimes(procedure_sqls: Iterable[str]) -> list[datetime]:
+    """Date/time string literals in the procedures (sentinels such as an end-of-time value),
+    so seeded datetime columns hold the values the procedures compare against."""
+    found: set[datetime] = set()
+    for sql in procedure_sqls:
+        for tok in tokenize(sql):
+            if tok.token_type in {TokenType.STRING, TokenType.NATIONAL_STRING}:
+                value = parse_datetime_literal(tok.text)
+                if value is not None:
+                    found.add(value)
+    return sorted(found)
 
 
 # --- helpers --------------------------------------------------------------------------------
@@ -160,6 +195,17 @@ def _dependency_order(tables: Sequence[Table], refs: Mapping[tuple[str, str], st
     return [by_name[n] for n in done]
 
 
+def _row_key(table: Table) -> str | None:
+    """The column that numbers rows: a single-column primary key, or the first integer
+    column of a composite one (`(Sale Key, Invoice Date Key)`), so keys stay unique."""
+    if len(table.primary_key) == 1:
+        return table.primary_key[0]
+    for name in table.primary_key:
+        if table.column(name).is_int:
+            return name
+    return None
+
+
 def _depth(
     name: str, refs: Mapping[tuple[str, str], str], seen: frozenset[str] = frozenset()
 ) -> int:
@@ -171,9 +217,16 @@ def _depth(
 
 
 class _Typical:
-    def __init__(self, tables: Sequence[Table], literals: Mapping[str, int], rng: random.Random):
+    def __init__(
+        self,
+        tables: Sequence[Table],
+        literals: Mapping[str, int],
+        rng: random.Random,
+        datetimes: Sequence[datetime] = (),
+    ):
         self.rng = rng
         self.literals = literals
+        self.datetimes = list(datetimes)
         self.refs = infer_references(tables)
         self.order = _dependency_order(tables, self.refs)
         self.rows: dict[str, list[Row]] = {}
@@ -194,7 +247,7 @@ class _Typical:
 
     def _table(self, index: int, table: Table) -> list[Row]:
         rng = self.rng
-        pk = table.primary_key[0] if len(table.primary_key) == 1 else None
+        pk = _row_key(table)
         fk = {c: p for (t, c), p in self.refs.items() if t == table.qualified}
         if pk and pk in fk:  # the key itself refers to a parent (a dimension of it)
             parents = self._parent_keys(fk[pk])
@@ -205,6 +258,13 @@ class _Typical:
             n = min(BASE_ROWS * (1 + _depth(table.qualified, self.refs)), MAX_ROWS)
             keys = [(index + 1) * 100 + i for i in range(1, n + 1)]
         out = [list(self._row(table, pk, key, fk)) for key in keys]
+        names = [c.name for c in table.columns]
+        for col in sorted(_UNIQUE.get(table.qualified, set())):
+            # 1..n in random order: unique, and overlapping small values used elsewhere
+            values = list(range(1, len(out) + 1))
+            rng.shuffle(values)
+            for r, v in zip(out, values, strict=True):
+                r[names.index(col)] = v
         self._ensure_edge_references(table, pk, fk, out)
         self._ensure_compared_literals(table, pk, fk, out)
         return [tuple(r) for r in out]
@@ -339,6 +399,15 @@ class _Typical:
             return rng.randint(1, 12)
         if col.is_date:
             return _TYPICAL_START + timedelta(days=rng.randint(0, _TYPICAL_DAYS))
+        if col.is_datetime:
+            if self.datetimes and rng.random() < _HARVESTED_DATETIME_P:
+                return rng.choice(self.datetimes)
+            day = _TYPICAL_START + timedelta(days=rng.randint(0, _TYPICAL_DAYS))
+            seconds = rng.choice([0, 0, rng.randint(0, 86_399)])
+            micro = rng.choice([0, 0, rng.randint(0, 999) * 1000, rng.randint(0, 999_999)])
+            return datetime.combine(day, time()) + timedelta(seconds=seconds, microseconds=micro)
+        if col.is_binary:
+            return bytes(rng.randrange(256) for _ in range(rng.randint(1, 8)))
         if col.is_decimal or col.is_string:
             return rng.choice(self._pool(table, col))
         raise ValueError(f"unsupported column type {col.type} for {table.qualified}.{col.name}")
@@ -370,8 +439,17 @@ class _Typical:
 Transform = Callable[[Table, Column, Value, random.Random], Value]
 
 
+# Declared unique columns per table (parity.toml `seed_unique`), set by generate_seed_sets for
+# the duration of one call; transformations leave them alone like keys.
+_UNIQUE: dict[str, set[str]] = {}
+
+
 def _protected(table: Table, refs: Mapping[tuple[str, str], str]) -> set[str]:
-    return set(table.primary_key) | {c for (t, c) in refs if t == table.qualified}
+    return (
+        set(table.primary_key)
+        | {c for (t, c) in refs if t == table.qualified}
+        | _UNIQUE.get(table.qualified, set())
+    )
 
 
 def _map(
@@ -405,7 +483,17 @@ def _nulls(table: Table, col: Column, value: Value, rng: random.Random) -> Value
 
 
 def _boundary_dates(table: Table, col: Column, value: Value, rng: random.Random) -> Value:
-    return rng.choice(BOUNDARY_DATES) if col.is_date and value is not None else value
+    if value is None:
+        return value
+    if col.is_date:
+        return rng.choice(BOUNDARY_DATES)
+    if col.is_datetime:
+        floor = date(1, 1, 1) if col.type == "DATETIME2" else date(1753, 1, 1)
+        day = rng.choice([d for d in BOUNDARY_DATES if d >= floor])
+        if day == date(9999, 12, 31) and rng.random() < 0.5:
+            return datetime(9999, 12, 31, 23, 59, 59, 999_999)  # the type's largest value
+        return datetime.combine(day, time())
+    return value
 
 
 def _extreme_numbers(table: Table, col: Column, value: Value, rng: random.Random) -> Value:
@@ -473,7 +561,12 @@ def _duplicates(
     for name, data in typical.items():
         table = tables[name]
         keep = _protected(table, refs)
-        key_idx = [i for i, c in enumerate(table.columns) if c.name in table.primary_key]
+        unique = _UNIQUE.get(table.qualified, set())
+        key_idx = [
+            i
+            for i, c in enumerate(table.columns)
+            if c.name in table.primary_key or c.name in unique
+        ]
         rows = [list(r) for r in data.rows]
         for j, col in enumerate(table.columns):
             if col.name in keep:
@@ -529,13 +622,16 @@ def _clone_busiest_parents(
                 table = tables[t]
                 names = [col.name for col in table.columns]
                 ci = names.index(c)
-                child_pk = table.primary_key[0] if len(table.primary_key) == 1 else None
+                child_pk = _row_key(table)
                 ki = names.index(child_pk) if child_pk else None
                 for r in [r for r in rows[t] if r[ci] == original[pk_i]]:
                     copy = list(r)
                     copy[ci] = new_key
                     if ki is not None and ki != ci:
                         copy[ki] = max(int(x[ki]) for x in rows[t]) + 1  # type: ignore[arg-type]
+                    for u in _UNIQUE.get(t, set()):
+                        ui = names.index(u)
+                        copy[ui] = max(int(x[ui]) for x in rows[t] if x[ui] is not None) + 1  # type: ignore[arg-type]
                     rows[t].append(copy)
     return {n: SeedTable(data[n].columns, tuple(tuple(r) for r in rs)) for n, rs in rows.items()}
 
@@ -547,16 +643,124 @@ def _rng(name: str, seed: int) -> random.Random:
     return random.Random(f"parity:{name}:{seed}")
 
 
+def _never_null(tables: Sequence[Table], names: Iterable[str]) -> list[Table]:
+    wanted = {n.lower() for n in names}
+    return [
+        dataclasses.replace(
+            t, columns=tuple(dataclasses.replace(c, nullable=False) for c in t.columns)
+        )
+        if t.qualified in wanted
+        else t
+        for t in tables
+    ]
+
+
+def coerce(col: Column, value: Any) -> Value:
+    """A declared value (from parity.toml) in the column's seed type."""
+    if value is None:
+        return None
+    if col.is_bool:
+        return bool(value)
+    if col.is_int:
+        return int(value)
+    if col.is_decimal:
+        return Decimal(str(value))
+    if col.is_datetime:
+        parsed = value if isinstance(value, datetime) else parse_datetime_literal(str(value))
+        if parsed is None:
+            raise ValueError(f"not a date/time for {col.name}: {value!r}")
+        return parsed
+    if col.is_date:
+        return value if isinstance(value, date) else date.fromisoformat(str(value))
+    return str(value)
+
+
+def _apply_seed_rows(
+    data: dict[str, SeedTable],
+    tables: Mapping[str, Table],
+    seed_rows: Sequence[SeedRow],
+    rng: random.Random,
+    variant: bool = False,
+) -> dict[str, SeedTable]:
+    """Make each declared row shape present: if no row matches, overwrite those columns in
+    one existing row. Tables with no rows (the `empty` set) stay empty. With `variant`, string
+    values are written upper-cased with a trailing space: SQL Server's default collation still
+    matches them, an exact comparison does not."""
+    out = dict(data)
+    used: dict[str, set[int]] = {}  # rows already shaped by an earlier declaration
+    for spec in seed_rows:
+        if spec.table not in out or spec.table not in tables:
+            raise ValueError(f"seed_rows names a table with no seeds: {spec.table}")
+        table = tables[spec.table]
+        names = [c.name for c in table.columns]
+        wanted = {c: coerce(table.column(c), v) for c, v in spec.values.items()}
+        if variant:
+            wanted = {
+                c: _padded_upper(table.column(c), v) if isinstance(v, str) else v
+                for c, v in wanted.items()
+            }
+        wanted |= {c: None for c in spec.nulls}
+        rows = [list(r) for r in out[spec.table].rows]
+        taken = used.setdefault(spec.table, set())
+        matches = [i for i, r in enumerate(rows)
+                   if all(r[names.index(c)] == v for c, v in wanted.items())]  # fmt: skip
+        if matches:
+            taken.add(matches[0])
+            continue
+        free = [i for i in range(len(rows)) if i not in taken]
+        if not free:
+            continue  # fewer rows than declared shapes
+        pick = rng.choice(free)
+        taken.add(pick)
+        target = rows[pick]
+        for c, v in wanted.items():
+            target[names.index(c)] = v
+        out[spec.table] = SeedTable(out[spec.table].columns, tuple(tuple(r) for r in rows))
+    return out
+
+
+def _padded_upper(col: Column, value: str) -> str:
+    candidate = value.upper() + " "
+    return candidate if _fits(col, candidate) else value.upper()
+
+
 def generate_seed_sets(
     tables: Sequence[Table],
     literals: Mapping[str, int],
     seed: int = 0,
     names: Sequence[str] = SEED_SET_NAMES,
+    *,
+    seed_rows: Sequence[SeedRow] = (),
+    datetimes: Sequence[datetime] = (),
+    never_null: Iterable[str] = (),
+    unique: Mapping[str, Sequence[str]] | None = None,
 ) -> list[SeedSet]:
-    """The typical set and its edge-case variants for the given input tables."""
+    """The typical set and its edge-case variants for the given input tables.
+
+    `seed_rows`, `never_null`, `unique` and `datetimes` come from the legacy folder's
+    declarations and literals; see parity.toml."""
+    tables = _never_null(tables, never_null)
     by_name = {t.qualified: t for t in tables}
+    _UNIQUE.clear()
+    for name, cols in (unique or {}).items():
+        _UNIQUE[name.lower()] = set(cols)
+    try:
+        return _generate(tables, by_name, literals, seed, names, seed_rows, datetimes)
+    finally:
+        _UNIQUE.clear()
+
+
+def _generate(
+    tables: Sequence[Table],
+    by_name: Mapping[str, Table],
+    literals: Mapping[str, int],
+    seed: int,
+    names: Sequence[str],
+    seed_rows: Sequence[SeedRow],
+    datetimes: Sequence[datetime],
+) -> list[SeedSet]:
     compared = [k for k, w in literals.items() if w >= _PREDICATE_WEIGHT]
-    typical = _Typical(tables, literals, _rng("typical", seed)).build()
+    typical = _Typical(tables, literals, _rng("typical", seed), datetimes).build()
     typical = {t.qualified: typical[t.qualified] for t in tables}  # caller's table order
     builders: dict[str, Callable[[random.Random], dict[str, SeedTable]]] = {
         "typical": lambda rng: typical,
@@ -569,7 +773,15 @@ def generate_seed_sets(
         "unicode": lambda rng: _map(typical, by_name, rng, _unicode),
         "trailing_spaces": lambda rng: _map(typical, by_name, rng, _spaces_and_case(compared)),
     }
-    return [SeedSet(n, seed, builders[n](_rng(n, seed))) for n in names]
+    sets = []
+    for n in names:
+        data = builders[n](_rng(n, seed))
+        if seed_rows:
+            data = _apply_seed_rows(
+                data, by_name, seed_rows, _rng(f"rows:{n}", seed), variant=n == "trailing_spaces"
+            )
+        sets.append(SeedSet(n, seed, data))
+    return sets
 
 
 def _literal_value(node: exp.Expression, col: Column) -> Value:
@@ -590,6 +802,8 @@ def _literal_value(node: exp.Expression, col: Column) -> Value:
         return int(text)
     if col.is_decimal:
         return Decimal(text)
+    if col.is_datetime:
+        return coerce(col, text)
     if col.is_date:
         return date.fromisoformat(text)
     return text

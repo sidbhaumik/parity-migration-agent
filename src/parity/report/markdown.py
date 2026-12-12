@@ -172,6 +172,13 @@ def _procedure(p: ProcedureRun) -> list[str]:
         lines += _diffs(m.diffs)
     if p.errors:
         lines += ["**Errors:**", "", *[f"- {md(e)}" for e in p.errors[:_MAX_ERRORS]], ""]
+    if p.skipped_seed_sets:
+        lines += [
+            "**Seed sets skipped (the legacy procedure itself failed; nothing to compare):**",
+            "",
+            *[f"- {md(s)}" for s in p.skipped_seed_sets[:_MAX_ERRORS]],
+            "",
+        ]
     if m.notes:
         lines += ["**Notes** (written by the agent or the harness; may quote legacy code, shown "
                   "as plain text):", ""]  # fmt: skip

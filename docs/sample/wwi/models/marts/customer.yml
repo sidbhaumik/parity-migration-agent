@@ -1,0 +1,13 @@
+version: 2
+models:
+  - name: customer
+    columns:
+      - name: "Customer Key"
+        quote: true
+        data_tests: [not_null, unique]
+      - name: "WWI Customer ID"
+        quote: true
+        data_tests: [not_null]
+      - name: "Lineage Key"
+        quote: true
+        data_tests: [not_null]

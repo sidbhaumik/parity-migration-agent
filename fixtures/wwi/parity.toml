@@ -1,0 +1,91 @@
+# Declarations for the WideWorldImporters benchmark. Each one is printed in the report.
+# See src/parity/verify/config.py for the format.
+
+# These ETL procedures update and append to tables that already hold rows (slowly changing
+# dimensions, fact tables, the lineage log), so the output tables start from seeded rows.
+stateful_outputs = true
+
+# Staging tables never hold NULLs in WWI's own loads, and the procedures copy them into NOT
+# NULL dimension and fact columns. Without this, nearly every seed set would only exercise the
+# procedures' NOT NULL errors.
+seed_never_null = [
+    "integration.city_staging",
+    "integration.customer_staging",
+    "integration.stockitem_staging",
+    "integration.sale_staging",
+    "integration.movement_staging",
+    "integration.transaction_staging",
+]
+
+# The business key MERGE matches on is unique within one staging load (MERGE fails if two
+# source rows match one target row).
+[seed_unique]
+"integration.movement_staging" = ["WWI Stock Item Transaction ID"]
+
+[parameters."Integration.GetLineageKey"]
+TableName = ["City", "Customer", "Stock Item", "Sale", "Movement", "Transaction"]
+NewCutoffTime = [
+    "2016-05-31 23:59:59.0000000",
+    "2013-01-01 00:00:00.0000000",
+    "2016-05-31 12:30:45.1234567",
+    "2015-12-31 23:59:59.9999990",
+    "2014-06-15 08:00:00.0000000",
+    "2016-02-29 00:00:00.0000000",
+]
+
+# Keys drawn from SQL Server sequences or IDENTITY for new rows: their values are arbitrary
+# (and row insertion order is not defined), so they are not compared.
+[compare."integration.lineage"]
+ignore = ["Lineage Key"]
+# Set from SYSDATETIME() for the rows a procedure touches.
+presence_only = ["Data Load Started", "Data Load Completed"]
+
+[compare."dimension.city"]
+ignore = ["City Key"]
+
+[compare."dimension.customer"]
+ignore = ["Customer Key"]
+
+[compare."dimension.stock item"]
+ignore = ["Stock Item Key"]
+
+[compare."fact.sale"]
+ignore = ["Sale Key"]
+
+[compare."fact.movement"]
+ignore = ["Movement Key"]
+
+[compare."fact.transaction"]
+ignore = ["Transaction Key"]
+
+# In WWI's ETL, GetLineageKey opens a lineage row before each load procedure runs; each load
+# procedure fails without one. Every seed set therefore holds an open row for each table.
+[[seed_rows]]
+table = "integration.lineage"
+values = { "Table Name" = "City" }
+nulls = ["Data Load Completed"]
+
+[[seed_rows]]
+table = "integration.lineage"
+values = { "Table Name" = "Customer" }
+nulls = ["Data Load Completed"]
+
+[[seed_rows]]
+table = "integration.lineage"
+values = { "Table Name" = "Stock Item" }
+nulls = ["Data Load Completed"]
+
+[[seed_rows]]
+table = "integration.lineage"
+values = { "Table Name" = "Sale" }
+nulls = ["Data Load Completed"]
+
+[[seed_rows]]
+table = "integration.lineage"
+values = { "Table Name" = "Movement" }
+nulls = ["Data Load Completed"]
+
+[[seed_rows]]
+table = "integration.lineage"
+values = { "Table Name" = "Transaction" }
+nulls = ["Data Load Completed"]

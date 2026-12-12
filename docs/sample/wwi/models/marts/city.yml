@@ -1,0 +1,13 @@
+version: 2
+models:
+  - name: city
+    columns:
+      - name: "City Key"
+        quote: true
+        data_tests: [not_null, unique]
+      - name: "WWI City ID"
+        quote: true
+        data_tests: [not_null]
+      - name: "Valid From"
+        quote: true
+        data_tests: [not_null]

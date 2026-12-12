@@ -168,7 +168,9 @@ async def migrate(
                 max_turns=cfg.max_turns,
                 max_budget_usd=remaining,
             )
-            prompt = procedure_prompt(a, ws.model_files(), cfg.max_attempts, handover)
+            prompt = procedure_prompt(
+                a, ws.model_files(), cfg.max_attempts, handover, project=project
+            )
             s = await runner(ws, a, prompt, options)
             spent += s.cost_usd
             st = ws.state[name]
@@ -208,7 +210,7 @@ async def migrate(
         max_budget_usd=cfg.max_budget_usd,
         total_cost_usd=round(spent, 4),
         seed_sets=[s.label for s in seeds],
-        comparison_rules=ws.rules.describe(),
+        comparison_rules=ws.rules.describe() + declared_rules(project),
         procedures=runs,
     )
     write_reports(report, cfg.out_dir)
@@ -262,4 +264,14 @@ def _procedure_run(
         session=records[-1].outcome,
         sessions=records,
         errors=result.errors[:20],
+        skipped_seed_sets=result.skipped,
     )
+
+
+def declared_rules(project: LegacyProject) -> list[str]:
+    """The legacy folder's parity.toml declarations, as report lines."""
+    cfg = project.config
+    lines = list(cfg.describe())
+    for table, rules in sorted(cfg.compare.items()):
+        lines += [f"{table}: {note}" for note in rules.describe()]
+    return lines

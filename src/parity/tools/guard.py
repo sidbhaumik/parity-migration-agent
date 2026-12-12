@@ -32,6 +32,8 @@ _ALLOWED_CALLS = [
     re.compile(rf"^ref\(\s*({_IDENT})\s*\)$"),
     re.compile(rf"^source\(\s*({_IDENT})\s*,\s*({_IDENT})\s*\)$"),
     re.compile(r"^config\(\s*materialized\s*=\s*['\"](view|table|ephemeral)['\"]\s*\)$"),
+    # A procedure parameter, passed by the harness with `dbt --vars`; never an env var.
+    re.compile(rf"^var\(\s*({_IDENT})\s*\)$"),
 ]
 # Every mapping key a models .yml may use: model and column properties plus built-in tests.
 YML_KEYS = frozenset({

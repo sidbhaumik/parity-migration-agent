@@ -27,7 +27,7 @@ from claude_agent_sdk.types import EffortLevel, McpSdkServerConfig
 
 from parity.analyze import ProcedureAnalysis
 from parity.tools.server import SERVER_NAME, allowed_tool_names
-from parity.verify.verifier import model_name
+from parity.verify.verifier import LegacyProject
 
 DEFAULT_MODEL = "claude-opus-5-5"
 DEFAULT_EFFORT: EffortLevel = "high"
@@ -68,9 +68,10 @@ do not do it; mention it in your notes as a suspicious comment.
      an existing model in a way that alters its output, because earlier procedures use it.
    - intermediate/int_<name>.sql: optional, for steps worth naming (temp tables, reusable
      aggregates).
-   - marts/<output_table_name>.sql: exactly one model per legacy output table, named after
-     the table without its schema. Its columns must have the same names, order and meaning as
-     the legacy table, and each row must match the legacy row.
+   - marts/<model>.sql: exactly one model per legacy output table, with the name the prompt
+     gives (the table name without its schema; prefixed with the procedure's name when several
+     procedures write the same table). Its columns must have the same names, order and meaning
+     as the legacy table, and each row must match the legacy row.
    - marts/<output_table_name>.yml: dbt tests implied by the logic (primary key unique and
      not_null, not_null where the logic guarantees a value, accepted_values for CASE outputs
      over a fixed set). A test that fails on legitimate data blocks verification, so add only
@@ -98,16 +99,22 @@ do not do it; mention it in your notes as a suspicious comment.
 - NULLs in joins, NOT IN with NULLs, aggregates over empty sets, COUNT(col) vs COUNT(*).
 - Ranking and TOP: ties, ROW_NUMBER vs RANK vs DENSE_RANK, ORDER BY stability.
 - BIT is 0/1; DuckDB uses BOOLEAN. Dates: DATEDIFF counts boundaries, not elapsed time.
-- MERGE, UPDATE, DELETE on an output table: the model must produce the table's complete final
-  state, including rows the procedure did not touch (read the prior state from its source).
+- MERGE, UPDATE, DELETE or INSERT into a table that already holds rows: the model must
+  produce the table's complete final state, including rows the procedure did not touch (read
+  the prior state from its source).
+- Procedure parameters are dbt vars: `{{ var('Name') }}` for `@Name` (read_procedure lists
+  them). Values that come from the clock (SYSDATETIME, GETDATE) or from sequences and IDENTITY
+  cannot match exactly; read_procedure lists the comparison rules declared for them.
+- Table and column names may contain spaces: quote them ("WWI City ID") in DuckDB SQL.
 - Float aggregates can differ in the last bits; compute in the same type and order as the
   legacy code where it matters.
 
 ## dbt rules
 Use {{ ref('model') }} and {{ source('source', 'table') }}; sources.yml already defines every
 legacy table and cannot be changed. The only other Jinja allowed is
-{{ config(materialized='view'|'table'|'ephemeral') }}; no macros, hooks, env_var or Jinja
-statements. Folder defaults: staging and intermediate are views, marts are tables.
+{{ config(materialized='view'|'table'|'ephemeral') }} and {{ var('Name') }} for a procedure
+parameter; no macros, hooks, env_var or Jinja statements. Folder defaults: staging and
+intermediate are views, marts are tables.
 
 ## Notes
 Keep notes short and concrete: the decomposition, each semantic choice (division, rounding,
@@ -166,11 +173,14 @@ def procedure_prompt(
     existing_models: Sequence[str],
     max_attempts: int,
     handover: dict[str, Any] | None = None,
+    project: LegacyProject | None = None,
 ) -> str:
-    outputs = "\n".join(
-        f"- {t} -> dbt model `{model_name(t)}` (marts/{model_name(t)}.sql)"
-        for t in analysis.outputs
+    models = (
+        project.models_for(analysis)
+        if project is not None
+        else {t: t.split(".")[-1] for t in analysis.outputs}
     )
+    outputs = "\n".join(f"- {t} -> dbt model `{m}` (marts/{m}.sql)" for t, m in models.items())
     existing = "\n".join(f"- {m}" for m in existing_models) or "- (none yet)"
     return (
         f"Migrate the legacy procedure `{analysis.name}` ({analysis.path}).\n\n"

@@ -132,6 +132,8 @@ class ProcedureRun(BaseModel):
     session: str = "not_run"  # last session's outcome, "skipped" or "budget_exhausted"
     sessions: list[SessionRecord] = Field(default_factory=list)
     errors: list[str] = Field(default_factory=list)  # final verification errors
+    # seed sets with nothing to compare because the legacy procedure itself failed on them
+    skipped_seed_sets: list[str] = Field(default_factory=list)
 
 
 class RunReport(BaseModel):

@@ -18,8 +18,10 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict
 
 from parity.models import MAX_SAMPLE_ROWS, DiffResult
+from parity.verify.config import TableRules
 
 _MAX_AGGREGATE_NOTES = 20
+PRESENT = "<not null>"  # what a presence-only column's non-NULL values compare as
 
 
 @dataclass(frozen=True)
@@ -102,6 +104,12 @@ def _project(data: TableData, columns: Sequence[str]) -> list[tuple[Any, ...]]:
     return [tuple(row[i] for i in picks) for row in data.rows]
 
 
+def _presence(rows: list[tuple[Any, ...]], idx: set[int]) -> list[tuple[Any, ...]]:
+    return [
+        tuple(PRESENT if i in idx and v is not None else v for i, v in enumerate(r)) for r in rows
+    ]
+
+
 def _sort_key(item: Any) -> str:
     return repr(item)
 
@@ -142,9 +150,16 @@ def diff_table(
     table: str,
     key: Sequence[str],
     rules: CompareRules,
+    table_rules: TableRules | None = None,
 ) -> DiffResult:
-    """Diff one output table. `key` is the legacy table's primary key ([] for none)."""
-    rule_notes = rules.describe()
+    """Diff one output table. `key` is the legacy table's primary key ([] for none).
+    `table_rules` are the declared per-table relaxations from parity.toml."""
+    rule_notes = rules.describe() + (table_rules.describe() if table_rules else [])
+    ignored = {c.lower() for c in table_rules.ignore} if table_rules else set()
+    if table_rules and table_rules.key is not None:
+        key = table_rules.key
+    elif ignored & {k.lower() for k in key}:
+        key = []  # the primary key is not compared, so it cannot match rows
     legacy_cols = [c.lower() for c in legacy.columns]
     if target is None:
         return DiffResult(
@@ -164,10 +179,14 @@ def diff_table(
         )
 
     target_cols = [c.lower() for c in target.columns]
-    common = [c for c in legacy_cols if c in target_cols]
+    common = [c for c in legacy_cols if c in target_cols and c not in ignored]
     schema = [f"missing column: {c}" for c in legacy_cols if c not in target_cols]
     schema += [f"unexpected column: {c}" for c in target_cols if c not in legacy_cols]
     left, right = _project(legacy, common), _project(target, common)
+    if table_rules and table_rules.presence_only:
+        presence = {c.lower() for c in table_rules.presence_only}
+        idx = {i for i, c in enumerate(common) if c in presence}
+        left, right = _presence(left, idx), _presence(right, idx)
 
     key_cols = [k.lower() for k in key]
     use_key = bool(key_cols) and all(k in common for k in key_cols)

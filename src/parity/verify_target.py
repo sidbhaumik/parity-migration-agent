@@ -23,7 +23,6 @@ from parity.verify import (
     LegacyProject,
     SeedSet,
     load_legacy_project,
-    model_name,
     verification_seed_sets,
     verify_project,
 )
@@ -129,7 +128,8 @@ def verify_on_databricks(
     failed = {Path(p).stem for p in port.errors}
     not_portable: dict[str, list[str]] = {}
     for a in candidates:
-        missing = sorted({m for t in a.outputs for m in _needs(models_dir, model_name(t))} & failed)
+        outputs = project.models_for(a).values()
+        missing = sorted({m for o in outputs for m in _needs(models_dir, o)} & failed)
         if missing:
             not_portable[a.name] = missing  # type: ignore[index]
     # Drop ported models that ref an unportable one, so dbt can compile the rest.

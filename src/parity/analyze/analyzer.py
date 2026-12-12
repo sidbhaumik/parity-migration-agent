@@ -211,8 +211,25 @@ def _target_table(node: exp.Expression | None) -> exp.Table | None:
     return node if isinstance(node, exp.Table) else None
 
 
+def _aliases(ast: exp.Expression) -> dict[str, str]:
+    """Alias -> table for every aliased table in the statement (`FROM dbo.t AS x`)."""
+    out: dict[str, str] = {}
+    for t in ast.find_all(exp.Table):
+        name = table_name(t)
+        if t.alias and name:
+            out[t.alias.lower()] = name
+    return out
+
+
+def _is_alias_ref(t: exp.Table, aliases: dict[str, str]) -> bool:
+    """`UPDATE x ... FROM dbo.t AS x` and `DELETE x FROM dbo.t AS x` name an alias as the
+    target; that node is not a table of its own."""
+    return not t.db and not t.alias and (t.name or "").lower() in aliases
+
+
 def _tables_from_ast(ast: exp.Expression, acc: _Tables) -> None:
     pure_writes: set[int] = set()  # tables only written, never read, by this statement
+    aliases = _aliases(ast)
     for node in ast.walk():
         targets: list[exp.Table | None] = []
         if isinstance(node, exp.Insert | exp.Into | exp.Create | exp.Drop):
@@ -221,7 +238,13 @@ def _tables_from_ast(ast: exp.Expression, acc: _Tables) -> None:
             targets = [_target_table(e) for e in node.expressions]
         elif isinstance(node, exp.Update | exp.Merge | exp.Delete):
             t = _target_table(node.this)
-            if t is not None and (name := table_name(t)):
+            if t is not None and _is_alias_ref(t, aliases):
+                # Resolve against the statement's own FROM: a CTE may reuse the alias.
+                source = node.args.get("from") or node.args.get("from_")
+                local = _aliases(source) if source is not None else {}
+                target = local.get(t.name.lower()) or aliases[t.name.lower()]
+                acc.writes.add(target)  # read as well (below)
+            elif t is not None and (name := table_name(t)):
                 acc.writes.add(name)  # read as well: these act on existing rows
         for t in targets:
             if t is not None and (name := table_name(t)):
@@ -231,6 +254,8 @@ def _tables_from_ast(ast: exp.Expression, acc: _Tables) -> None:
     for t in ast.find_all(exp.Table):
         name = table_name(t)
         if name is None or id(t) in pure_writes or (not t.db and name in ctes):
+            continue
+        if _is_alias_ref(t, aliases):
             continue
         acc.reads.add(name)
 

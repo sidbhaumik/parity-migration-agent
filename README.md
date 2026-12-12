@@ -42,6 +42,28 @@ Procedure 08 uses dynamic SQL and goes to NEEDS_HUMAN without a model call. Deta
 [docs/EVAL_LOG.md](docs/EVAL_LOG.md). A full report from run 1, with the dbt models the agent
 wrote, is in [docs/sample/](docs/sample/).
 
+### Real procedures: WideWorldImporters
+
+One logged run on 7 ETL procedures from Microsoft's WideWorldImporters sample, which this
+project did not write (MIT; [fixtures/wwi/](fixtures/wwi/README.md)). They load slowly
+changing dimensions and fact tables with parameters, sequence keys, `SYSDATETIME()`,
+transactions, correlated `TOP (1)` lookups and `MERGE`.
+
+| | WWI run |
+|---|---|
+| Verified | 4 of 7 |
+| **False VERIFIED** (re-checked against SQL Server itself on 27 fresh seed sets) | **0** |
+| Verification attempts (failed) | 18 (14) |
+| Cost / wall time | $7.27 / 2011 s |
+
+The lineage procedure and the three dimension loads verified first time. The three fact
+loads ended MISMATCH. Their lookups use `TOP (1) ... ORDER BY [Valid From]` with no
+tie-breaker, so when two dimension versions share a start time SQL Server picks one
+arbitrarily. Every failure came from seed sets with such ties. The agent's notes say so and
+recommend fixing the legacy `ORDER BY`, rather than claiming a match. Details in
+[docs/EVAL_LOG.md](docs/EVAL_LOG.md#wwi-benchmark), full report in
+[docs/sample/wwi/](docs/sample/wwi/migration_report.md).
+
 ## How it works
 
 ```mermaid
@@ -196,8 +218,15 @@ routing, `uv run parity render out/run1/migration.json` to rebuild the Markdown 
 - Out of scope today: dynamic SQL, and procedures with side effects outside their output
   tables. The agent develops against DuckDB only; Databricks is a re-verification target, and
   a model that uses DuckDB-only features is reported as not portable rather than rewritten.
-- The fixtures are synthetic, small and written for this project. Real legacy code will be
-  messier.
+- The main fixture is synthetic, small and written for this project. The WWI benchmark is real
+  code, but only 7 procedures from one well-written sample, adapted to run here (geography
+  column, foreign keys and storage options removed). Real legacy code will be messier still.
+- Some comparisons depend on a person's declarations in `parity.toml`: surrogate keys that
+  are not compared, clock columns checked only for presence, and seed rows and parameters
+  the procedures need to run. Every declaration is printed in the report, but a wrong one
+  can hide a real difference.
+- Legacy behaviour that is not determined by the data, such as `TOP (1)` with ties, can't be
+  verified. Parity reports MISMATCH there; it does not yet detect and label the cause.
 
 ## Repository
 
@@ -209,6 +238,7 @@ routing, `uv run parity render out/run1/migration.json` to rebuild the Markdown 
 | `src/parity/agent.py`, `migrate.py`, `routing.py` | agent definition, orchestration, effort routing |
 | `src/parity/report/` | Markdown and JSON reports |
 | `fixtures/legacy/` | 8 synthetic procedures of rising difficulty, schema, seeds |
+| `fixtures/wwi/` | 7 real procedures from Microsoft's WideWorldImporters sample (MIT), adapted |
 | `evals/` | reference models (never shown to the agent), scorer, multi-run driver |
 | `docs/` | [spec](docs/SPEC.md), [build plan](docs/BUILD_PLAN.md), [threat model](docs/THREAT_MODEL.md), [eval log](docs/EVAL_LOG.md), [sample report](docs/sample/) |
 

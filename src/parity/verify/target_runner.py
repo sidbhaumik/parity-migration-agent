@@ -9,6 +9,7 @@ models from being built and compared. Convention: the dbt model for legacy outpu
 from __future__ import annotations
 
 import itertools
+import json
 import os
 import re
 from collections.abc import Iterator, Mapping, Sequence
@@ -57,7 +58,10 @@ class TargetRunner:
         self.tables = dict(tables)
         self.work_dir = Path(work_dir)
 
-    def run(self, seed: SeedSet, models: Sequence[str]) -> TargetResult:
+    def run(
+        self, seed: SeedSet, models: Sequence[str], dbt_vars: Mapping[str, Any] | None = None
+    ) -> TargetResult:
+        """Build and test `models` on `seed`. `dbt_vars` carries procedure parameters."""
         for m in models:
             if not _MODEL_NAME.match(m):
                 raise ValueError(f"invalid model name: {m!r}")
@@ -69,8 +73,9 @@ class TargetRunner:
 
         select = " ".join(f"+{m}" for m in models)
         messages: list[str] = []
+        extra = ["--vars", json.dumps(dict(dbt_vars), default=str)] if dbt_vars else []
         with _env(DUCKDB_PATH_ENV, str(db_path)):
-            run = self._dbt("run", select)
+            run = self._dbt("run", select, extra)
             run_nodes = _results(run)
             ok_models = {
                 n.node.name: n.node.relation_name
@@ -90,7 +95,7 @@ class TargetRunner:
             tests_passed = False
             failed_tests: dict[str, list[str]] = {}
             if built:
-                test = self._dbt("test", select)
+                test = self._dbt("test", select, extra)
                 test_nodes = _results(test)
                 failing = [n for n in test_nodes if str(n.status) not in _TEST_OK]
                 messages += [f"{n.node.name}: {n.status}" for n in failing]
@@ -115,18 +120,20 @@ class TargetRunner:
             for name, data in seed.tables.items():
                 if data.rows:
                     marks = ", ".join("?" for _ in data.columns)
-                    cols = ", ".join(f'"{c}"' for c in data.columns)
+                    cols = ", ".join(_quote(c) for c in data.columns)
+                    table = ".".join(_quote(part) for part in name.split(".", 1))
                     con.executemany(
-                        f"insert into {name} ({cols}) values ({marks})",
+                        f"insert into {table} ({cols}) values ({marks})",
                         [list(r) for r in data.rows],
                     )
 
-    def _dbt(self, command: str, select: str) -> Any:
+    def _dbt(self, command: str, select: str, extra: Sequence[str] = ()) -> Any:
         from dbt.cli.main import dbtRunner
 
         return dbtRunner().invoke(
             [
                 command,
+                *extra,
                 "--select",
                 select,
                 "--project-dir",
@@ -140,6 +147,10 @@ class TargetRunner:
                 "--quiet",
             ]
         )
+
+
+def _quote(identifier: str) -> str:
+    return '"' + identifier.replace('"', '""') + '"'
 
 
 def _results(result: Any) -> list[Any]:

@@ -1,0 +1,13 @@
+version: 2
+models:
+  - name: movement
+    columns:
+      - name: "Movement Key"
+        quote: true
+        data_tests: [not_null]
+      - name: "Stock Item Key"
+        quote: true
+        data_tests: [not_null]
+      - name: "Transaction Type Key"
+        quote: true
+        data_tests: [not_null]

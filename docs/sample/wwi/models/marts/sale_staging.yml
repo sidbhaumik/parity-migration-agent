@@ -1,0 +1,22 @@
+version: 2
+models:
+  - name: sale_staging
+    columns:
+      - name: "Sale Staging Key"
+        quote: true
+        data_tests: [not_null, unique]
+      - name: "City Key"
+        quote: true
+        data_tests: [not_null]
+      - name: "Customer Key"
+        quote: true
+        data_tests: [not_null]
+      - name: "Bill To Customer Key"
+        quote: true
+        data_tests: [not_null]
+      - name: "Stock Item Key"
+        quote: true
+        data_tests: [not_null]
+      - name: "Salesperson Key"
+        quote: true
+        data_tests: [not_null]
