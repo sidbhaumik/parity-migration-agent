@@ -25,6 +25,7 @@ from parity.agent import (
     SessionStats,
     build_options,
     procedure_prompt,
+    prompt_hash,
     run_session,
 )
 from parity.analyze import ProcedureAnalysis
@@ -178,6 +179,7 @@ async def migrate(
                     attempts=st.session_attempts,
                     outcome=s.subtype,
                     verified_when_left=st.verified_as_left,
+                    attempt_log=list(st.session_log),
                     errors=s.errors,
                 )
             )
@@ -196,6 +198,7 @@ async def migrate(
         routing=cfg.routing,
         escalate=cfg.escalate and cfg.routing == "auto",
         tiers=cfg.tier_labels(),
+        prompt_sha256=prompt_hash(),
         started_at=started_at,
         wall_seconds=round(time.monotonic() - clock, 1),
         max_attempts=cfg.max_attempts,

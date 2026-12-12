@@ -93,6 +93,16 @@ def compute_status(*, built: bool, tests_passed: bool, diffs: list[DiffResult]) 
     return "MISMATCH"
 
 
+class AttemptRecord(BaseModel):
+    """One run_verification call: its computed status and what failed first."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    status: Status
+    first_failing_seed_set: str | None = None  # None when VERIFIED
+    reason: str = ""  # "not built", "dbt tests failed" or "data diff"
+
+
 class SessionRecord(BaseModel):
     """One agent session on one procedure (a procedure has several when it escalates)."""
 
@@ -106,6 +116,7 @@ class SessionRecord(BaseModel):
     attempts: int = Field(default=0, ge=0)
     outcome: str = "not_run"  # SDK result subtype or "exception"
     verified_when_left: bool = False  # last verification VERIFIED, nothing written after
+    attempt_log: list[AttemptRecord] = Field(default_factory=list)
     errors: list[str] = Field(default_factory=list)
 
 
@@ -132,6 +143,7 @@ class RunReport(BaseModel):
     routing: str  # "auto" (analyzer-chosen tier, escalation) or "fixed"
     escalate: bool
     tiers: list[str]  # "model@effort", lowest first
+    prompt_sha256: str = "unknown"  # first 16 hex digits of the system prompt's sha256
     started_at: str  # ISO 8601, UTC
     wall_seconds: float = Field(ge=0)
     max_attempts: int = Field(ge=1)

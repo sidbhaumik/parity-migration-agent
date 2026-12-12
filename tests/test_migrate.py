@@ -9,7 +9,13 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from parity.agent import SYSTEM_PROMPT, SessionStats, build_options, procedure_prompt
+from parity.agent import (
+    SYSTEM_PROMPT,
+    SessionStats,
+    build_options,
+    procedure_prompt,
+    prompt_hash,
+)
 from parity.analyze import ProcedureAnalysis
 from parity.cli import app
 from parity.migrate import MigrateConfig, migrate, out_of_scope_reason, select_procedures
@@ -180,6 +186,11 @@ def test_migrate_end_to_end(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> 
     assert saved.counts() == {"VERIFIED": 2, "MISMATCH": 0, "NEEDS_HUMAN": 1}
     assert saved.seed_sets == ["sample:0", "typical:0", "nulls:0"]
     assert saved.routing == "auto" and saved.escalate
+    assert saved.prompt_sha256 == prompt_hash()
+    first = saved.procedures[1].sessions[0].attempt_log
+    assert [(a.status, a.reason) for a in first] == [("MISMATCH", "data diff")]
+    assert first[0].first_failing_seed_set in saved.seed_sets
+    assert [a.status for a in saved.procedures[1].sessions[1].attempt_log] == ["VERIFIED"]
     assert saved.tiers == ["claude-opus-5-5@medium", "claude-opus-5-5@high"]
 
 

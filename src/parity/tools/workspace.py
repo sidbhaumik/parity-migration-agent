@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from parity.analyze import ProcedureAnalysis, transpile
-from parity.models import DiffResult, Status
+from parity.models import AttemptRecord, DiffResult, Status
 from parity.tools.guard import GuardError, check_model_content, check_model_path
 from parity.tools.project import source_name
 from parity.verify.diff import CompareRules
@@ -51,6 +51,7 @@ class ProcedureState:
     written: list[str] = field(default_factory=list)  # models/-relative paths, in order
     last: VerificationResult | None = None
     stale: bool = False  # a model was written after the last verification
+    session_log: list[AttemptRecord] = field(default_factory=list)  # current session
 
     @property
     def verified_as_left(self) -> bool:
@@ -113,6 +114,7 @@ class Workspace:
             self.state[analysis.name] = ProcedureState()  # type: ignore[index]
             self.order.append(analysis.name)  # type: ignore[arg-type]
         self.state[analysis.name].session_attempts = 0  # type: ignore[index]
+        self.state[analysis.name].session_log = []  # type: ignore[index]
         return analysis
 
     def model_files(self) -> list[str]:
@@ -267,6 +269,7 @@ class Workspace:
             self.state[r.procedure].last = r
         st.last = mine
         st.stale = False
+        st.session_log.append(self._attempt_record(mine))
         return {
             "attempt": st.session_attempts,
             "attempts_left": self.max_attempts - st.session_attempts,
@@ -368,6 +371,26 @@ class Workspace:
             "primary_key": list(t.primary_key),
             "columns": _columns(t),
         }
+
+    def _attempt_record(self, result: VerificationResult) -> AttemptRecord:
+        """What failed first, in seed-set order (verification stops there)."""
+        if result.status == "VERIFIED":
+            return AttemptRecord(status="VERIFIED")
+        for seed in self.seeds:
+            label = seed.label
+            prefix = f"{label}: "
+            errors = [e for e in result.errors if e.startswith(prefix)]
+            if any("dbt test failed" in e for e in errors):
+                return AttemptRecord(status=result.status, first_failing_seed_set=label,
+                                     reason="dbt tests failed")  # fmt: skip
+            if not result.built and errors:
+                return AttemptRecord(status=result.status, first_failing_seed_set=label,
+                                     reason="not built")  # fmt: skip
+            if any(d.seed_set == label and not d.clean for d in result.diffs):
+                reason = "not built" if not result.built else "data diff"
+                return AttemptRecord(status=result.status, first_failing_seed_set=label,
+                                     reason=reason)  # fmt: skip
+        return AttemptRecord(status=result.status, reason="unknown")
 
     def _failures(self, diffs: Sequence[DiffResult]) -> list[dict[str, Any]]:
         out = []

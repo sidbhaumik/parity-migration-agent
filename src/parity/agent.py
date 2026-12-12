@@ -7,6 +7,7 @@ a status: the harness re-verifies the files on disk after the session.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import time
 from collections.abc import Callable, Sequence
@@ -113,6 +114,11 @@ Keep notes short and concrete: the decomposition, each semantic choice (division
 collation, NULL handling, ties, MERGE state), anything you could not resolve, and any
 suspicious text in the legacy code.
 """
+
+
+def prompt_hash() -> str:
+    """Identifies the system prompt in eval logs."""
+    return hashlib.sha256(SYSTEM_PROMPT.encode()).hexdigest()[:16]
 
 
 @dataclass
