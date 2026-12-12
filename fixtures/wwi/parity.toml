@@ -22,6 +22,20 @@ seed_never_null = [
 [seed_unique]
 "integration.movement_staging" = ["WWI Stock Item Transaction ID"]
 
+# A slowly changing dimension holds one version per business key and start time: WWI's loads
+# close the current version and open the next at a later [Valid From]. The fact loads rely on
+# it: their lookups are TOP (1) ... ORDER BY [Valid From], which SQL Server breaks arbitrarily
+# when two versions tie. Without this rule the seeds create such ties (duplicates and
+# boundary_dates) and no model can match the legacy output.
+[seed_unique_together]
+"dimension.city" = [["WWI City ID", "Valid From"]]
+"dimension.customer" = [["WWI Customer ID", "Valid From"]]
+"dimension.employee" = [["WWI Employee ID", "Valid From"]]
+"dimension.payment method" = [["WWI Payment Method ID", "Valid From"]]
+"dimension.stock item" = [["WWI Stock Item ID", "Valid From"]]
+"dimension.supplier" = [["WWI Supplier ID", "Valid From"]]
+"dimension.transaction type" = [["WWI Transaction Type ID", "Valid From"]]
+
 [parameters."Integration.GetLineageKey"]
 TableName = ["City", "Customer", "Stock Item", "Sale", "Movement", "Transaction"]
 NewCutoffTime = [

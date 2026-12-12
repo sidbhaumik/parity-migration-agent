@@ -39,12 +39,17 @@ DEFAULT_TIERS: tuple[Tier, ...] = (
 )
 
 
+# Constructs reported for the reader that do not make a procedure harder to migrate.
+ADVISORY = frozenset({"top_order_by"})
+
+
 def start_tier(analysis: ProcedureAnalysis, tiers: tuple[Tier, ...]) -> int:
     """Index of the tier a procedure starts on: the top one if the analyzer flagged any hard
     construct, else the lowest."""
     if not tiers:
         raise ValueError("at least one tier is needed")
-    return len(tiers) - 1 if analysis.constructs else 0
+    hard = [c for c in analysis.constructs if c.kind not in ADVISORY]
+    return len(tiers) - 1 if hard else 0
 
 
 def ladder(analysis: ProcedureAnalysis, tiers: tuple[Tier, ...], *, escalate: bool) -> list[Tier]:

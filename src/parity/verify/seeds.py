@@ -734,6 +734,7 @@ def generate_seed_sets(
     datetimes: Sequence[datetime] = (),
     never_null: Iterable[str] = (),
     unique: Mapping[str, Sequence[str]] | None = None,
+    unique_together: Mapping[str, Sequence[Sequence[str]]] | None = None,
 ) -> list[SeedSet]:
     """The typical set and its edge-case variants for the given input tables.
 
@@ -745,9 +746,56 @@ def generate_seed_sets(
     for name, cols in (unique or {}).items():
         _UNIQUE[name.lower()] = set(cols)
     try:
-        return _generate(tables, by_name, literals, seed, names, seed_rows, datetimes)
+        sets = _generate(tables, by_name, literals, seed, names, seed_rows, datetimes)
     finally:
         _UNIQUE.clear()
+    groups = {k.lower(): [tuple(g) for g in v] for k, v in (unique_together or {}).items()}
+    if not groups:
+        return sets
+    return [SeedSet(s.name, s.seed, _unique_together(s.tables, by_name, groups)) for s in sets]
+
+
+_ONE_MICROSECOND = timedelta(microseconds=1)
+
+
+def _unique_together(
+    data: Mapping[str, SeedTable],
+    by_name: Mapping[str, Table],
+    groups: Mapping[str, Sequence[tuple[str, ...]]],
+) -> dict[str, SeedTable]:
+    """Make each declared column group unique, as in data that keeps the table's own rule
+    (e.g. one version of a dimension row per business key and start time). A clash moves the
+    group's last datetime or integer column by the smallest step until it is free; with no
+    such column the later row is dropped. Applied last, so every seed set keeps the rule."""
+    out = dict(data)
+    for name, table_groups in groups.items():
+        if name not in out or name not in by_name:
+            continue
+        table, seed_table = by_name[name], out[name]
+        rows = [list(r) for r in seed_table.rows]
+        for group in table_groups:
+            idx = [seed_table.columns.index(c) for c in group]
+            movable = [i for i in idx if table.column(seed_table.columns[i]).is_datetime
+                       or table.column(seed_table.columns[i]).is_int]  # fmt: skip
+            seen: set[tuple[Value, ...]] = set()
+            kept = []
+            for row in rows:
+                key = tuple(row[i] for i in idx)
+                if key in seen and None not in key and movable:
+                    m = movable[-1]
+                    step = 1 if isinstance(row[m], int) else _ONE_MICROSECOND
+                    if row[m] == datetime.max:
+                        step = -step
+                    while key in seen:
+                        row[m] = row[m] + step  # type: ignore[operator]
+                        key = tuple(row[i] for i in idx)
+                elif key in seen and None not in key:
+                    continue
+                seen.add(key)
+                kept.append(row)
+            rows = kept
+        out[name] = SeedTable(seed_table.columns, tuple(tuple(r) for r in rows))
+    return out
 
 
 def _generate(

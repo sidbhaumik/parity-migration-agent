@@ -18,6 +18,9 @@ printed in the report next to the diff it affected:
     [seed_unique]                    # seeded values are unique in these columns
     "integration.movement_staging" = ["WWI Stock Item Transaction ID"]
 
+    [seed_unique_together]           # seeded rows are unique on each column group
+    "dimension.city" = [["WWI City ID", "Valid From"]]
+
     [[seed_rows]]                    # every non-empty seed set holds at least one such row
     table = "integration.lineage"
     values = { "Table Name" = "City" }
@@ -77,6 +80,7 @@ class LegacyConfig(BaseModel):
     seed_rows: list[SeedRow] = Field(default_factory=list)
     seed_never_null: list[str] = []
     seed_unique: dict[str, list[str]] = {}
+    seed_unique_together: dict[str, list[list[str]]] = {}
 
     def describe(self) -> list[str]:
         """The declarations that shape seeds and inputs, for the report."""
@@ -88,6 +92,9 @@ class LegacyConfig(BaseModel):
             notes.append(f"seeds never put NULLs in: {', '.join(self.seed_never_null)}")
         for table, cols in sorted(self.seed_unique.items()):
             notes.append(f"seeded values are unique in {table}: {', '.join(cols)}")
+        for table, groups in sorted(self.seed_unique_together.items()):
+            for g in groups:
+                notes.append(f"seeded rows are unique in {table} on ({', '.join(g)}) together")
         for proc, params in sorted(self.parameters.items()):
             given = ", ".join(f"@{k} in {v!r}" for k, v in params.items())
             notes.append(f"{proc} parameters (one choice per seed set): {given}")
@@ -124,6 +131,7 @@ def load_config(root: Path) -> LegacyConfig:
     seed_rows = [{**r, "table": r["table"].lower()} for r in data.get("seed_rows", [])]
     never_null = [n.lower() for n in data.get("seed_never_null", [])]
     unique = {k.lower(): v for k, v in data.get("seed_unique", {}).items()}
+    together = {k.lower(): v for k, v in data.get("seed_unique_together", {}).items()}
     return LegacyConfig.model_validate(
         {
             **data,
@@ -131,5 +139,6 @@ def load_config(root: Path) -> LegacyConfig:
             "seed_rows": seed_rows,
             "seed_never_null": never_null,
             "seed_unique": unique,
+            "seed_unique_together": together,
         }  # fmt: skip
     )

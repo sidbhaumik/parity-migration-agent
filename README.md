@@ -60,7 +60,13 @@ The lineage procedure and the three dimension loads verified first time. The thr
 loads ended MISMATCH. Their lookups use `TOP (1) ... ORDER BY [Valid From]` with no
 tie-breaker, so when two dimension versions share a start time SQL Server picks one
 arbitrarily. Every failure came from seed sets with such ties. The agent's notes say so and
-recommend fixing the legacy `ORDER BY`, rather than claiming a match. Details in
+recommend fixing the legacy `ORDER BY`, rather than claiming a match.
+
+The seeds then gained a declared rule: one version per business key and start time, which
+real dimensions keep. The analyzer also now flags `TOP ... ORDER BY`. With that, the models
+the run already wrote verify **7/7** against SQL Server, on the run's seed sets and on 27
+fresh ones. That's a re-verification with no model calls, not a new agent run. A mutant
+that picks the wrong dimension version is still caught. Details in
 [docs/EVAL_LOG.md](docs/EVAL_LOG.md#wwi-benchmark), full report in
 [docs/sample/wwi/](docs/sample/wwi/migration_report.md).
 
@@ -226,7 +232,9 @@ routing, `uv run parity render out/run1/migration.json` to rebuild the Markdown 
   the procedures need to run. Every declaration is printed in the report, but a wrong one
   can hide a real difference.
 - Legacy behaviour that is not determined by the data, such as `TOP (1)` with ties, can't be
-  verified. Parity reports MISMATCH there; it does not yet detect and label the cause.
+  verified. The analyzer flags every `TOP ... ORDER BY` (it can't tell whether the ORDER BY is
+  unique). The WWI fixture declares the rule that keeps its data tie-free, so those
+  procedures are verified only on data that follows it.
 
 ## Repository
 

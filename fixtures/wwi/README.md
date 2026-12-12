@@ -71,6 +71,11 @@ These are made by a person, not inferred, and every one is printed in the migrat
   loads. In WWI's ETL, `GetLineageKey` creates it first, and each load procedure fails
   without it. In the `trailing_spaces` seed set these rows use an upper-cased, space-padded
   name: SQL Server's default collation still matches it, and an exact comparison doesn't.
+- **`seed_unique_together`:** each dimension has one version per business ID and
+  `[Valid From]`, as WWI's own loads guarantee. The fact loads look up keys with
+  `TOP (1) ... ORDER BY [Valid From]`, and SQL Server breaks ties there arbitrarily. Without
+  this rule the `duplicates` and `boundary_dates` sets created ties, and no model could match
+  the legacy output (see the first WWI run in `docs/EVAL_LOG.md`).
 - **`compare` rules:** keys that sequences or IDENTITY assign to new rows are not compared,
   and lineage times set from `SYSDATETIME()` are compared only as NULL or not NULL.
 - **`parameters`:** six `@TableName` / `@NewCutoffTime` pairs for `GetLineageKey`. Each seed

@@ -339,11 +339,40 @@ def _token_constructs(tokens: Sequence[Token], lines: LineIndex, path: str) -> s
             add("dynamic_sql", i)
         elif wd == "DECLARE" and tt(i + 1) == TokenType.PARAMETER and w(i + 3) == "TABLE":
             add("table_variable", i)
+        elif wd == "TOP" and _orders_later(tokens, i):
+            add("top_order_by", i)
         elif tt(i) == TokenType.HASH and tt(i - 1) != TokenType.HASH:
             creates = (wd_prev := w(i - 1)) == "INTO" and w(i - 2) != "INSERT"
             if creates or (wd_prev == "TABLE" and w(i - 2) == "CREATE"):
                 add("temp_table", i)
     return found
+
+
+_QUERY_ENDS = frozenset(
+    {"SELECT", "INSERT", "UPDATE", "DELETE", "MERGE", "SET", "END", "COMMIT", "UNION"}
+)
+
+
+def _orders_later(tokens: Sequence[Token], top: int) -> bool:
+    """True when the query that TOP opens also has ORDER BY: which rows come first then
+    depends on ties unless the ORDER BY is unique, and SQL Server breaks ties arbitrarily.
+    Scans forward at the same parenthesis depth until the query ends."""
+    depth = 0
+    for k in range(top + 1, len(tokens)):
+        kind = tokens[k].token_type
+        if kind == TokenType.L_PAREN:
+            depth += 1
+        elif kind == TokenType.R_PAREN:
+            depth -= 1
+            if depth < 0:
+                return False  # end of the subquery TOP is in
+        elif kind == TokenType.SEMICOLON and depth <= 0:
+            return False
+        elif depth == 0 and kind == TokenType.ORDER_BY:
+            return True
+        elif depth == 0 and word(tokens[k]) in _QUERY_ENDS:
+            return False
+    return False
 
 
 _STATEMENT_CONSTRUCTS = {"merge": "merge", "while": "while_loop", "try_catch": "try_catch"}

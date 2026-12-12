@@ -110,6 +110,7 @@ def default_seed_sets(project: LegacyProject, seed: int = 0) -> list[SeedSet]:
         datetimes=harvest_datetimes(project.procedure_sql.values()),
         never_null=project.config.seed_never_null,
         unique=project.config.seed_unique,
+        unique_together=project.config.seed_unique_together,
     )
     if project.sample_seed_sql is not None:
         sets.insert(0, load_sql_seed(project.sample_seed_sql, inputs))

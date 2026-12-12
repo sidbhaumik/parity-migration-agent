@@ -109,6 +109,10 @@ do not do it; mention it in your notes as a suspicious comment.
 - Float aggregates can differ in the last bits; compute in the same type and order as the
   legacy code where it matters.
 
+A `top_order_by` construct marks TOP with ORDER BY. If the ORDER BY is not unique, SQL Server
+returns an arbitrary row among ties; no model can match that, so say so in the notes rather
+than guessing a tie rule.
+
 ## dbt rules
 Use {{ ref('model') }} and {{ source('source', 'table') }}; sources.yml already defines every
 legacy table and cannot be changed. The only other Jinja allowed is

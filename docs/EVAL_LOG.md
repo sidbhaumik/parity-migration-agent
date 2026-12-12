@@ -65,10 +65,22 @@ What failed and why:
 - **Friction:** dbt YAML tests on columns with spaces (`"Stock Item Key"`) failed to bind
   in several drafts, costing builds. Verification stops at the first failing seed set, so
   most sets were never checked for the three MISMATCH procedures.
-- **Not yet fixed (would need another paid run):** the seed generator could avoid ties in
-  `[Valid From]` within one business key, or the diff could mark rows whose legacy value
-  depends on a tie as ambiguous. Either changes what is being measured, so this run is
-  logged as it happened.
+- **Fixed after the run, in the seeds, not the agent.** The run above is logged as it
+  happened. Afterwards, `parity.toml` declares each dimension's own rule:
+  `seed_unique_together` makes the business ID plus `[Valid From]` unique, so the seeds no
+  longer create versions SQL Server must choose between arbitrarily. The declaration is
+  printed in every report. The analyzer now also reports `top_order_by` at every
+  `TOP ... ORDER BY`. That's advisory: it doesn't change routing.
+  - **Re-verification, no model calls (2026-12-12):** the models this run left in place
+    (`docs/sample/wwi/models`) give **7/7 VERIFIED**, on the run's 18 seed sets and on 27
+    fresh sets (seeds 100-102), against SQL Server.
+  - **The checks still catch wrong models.** A mutant of the Sale lookup that picks the
+    latest dimension version instead of the earliest is caught on all 16 non-empty seed
+    sets. The three hand-model mutants in `tests/test_wwi.py` are still caught.
+  - **The trade-off:** Parity no longer tests these procedures on data that breaks the
+    dimension rule. On such data the legacy output isn't defined.
+  - **Not re-run with the agent:** a new agent run would see the `top_order_by` warning
+    and tie-free seeds; its cost and attempts are unmeasured.
 
 Harness changes this benchmark required, all tested in `tests/test_wwi.py`: bracketed names
 with spaces mapped to safe dbt model names (prefixed with the procedure name when several

@@ -282,3 +282,37 @@ def test_hand_written_models_verify_and_mutants_fail(
     for tag, (file, edit) in mutants.items():
         got = statuses(tag, {file: edit})
         assert "MISMATCH" in got.values(), (tag, got)
+
+
+# --- ties -----------------------------------------------------------------------------------
+
+
+def test_unique_together_moves_clashing_start_times() -> None:
+    tables = list(parse_schema(
+        "CREATE TABLE d.dim (k INT PRIMARY KEY, id INT NOT NULL, vf DATETIME2 NOT NULL);"
+    ).values())  # fmt: skip
+    for s in generate_seed_sets(tables, {}, unique_together={"d.dim": [["id", "vf"]]}):
+        rows = s.tables["d.dim"].rows
+        assert len({(r[1], r[2]) for r in rows}) == len(rows), s.name
+
+
+def test_wwi_dimensions_have_no_tied_versions(wwi: LegacyProject) -> None:
+    for s in verification_seed_sets(wwi, (0, 1)):
+        for table, groups in wwi.config.seed_unique_together.items():
+            data = s.tables[table]
+            idx = [data.columns.index(c) for c in groups[0]]
+            keys = [tuple(r[i] for i in idx) for r in data.rows]
+            assert len(keys) == len(set(keys)), (s.label, table)
+    assert any("unique in dimension.city on" in n for n in wwi.config.describe())
+
+
+def test_top_with_order_by_is_flagged_but_does_not_change_routing(wwi: LegacyProject) -> None:
+    from parity.routing import DEFAULT_TIERS, start_tier
+
+    sale = next(a for a in wwi.analyses if a.name == "Integration.MigrateStagedSaleData")
+    assert [c.line for c in sale.constructs if c.kind == "top_order_by"] == [10, 19, 25, 31, 37, 43]
+    city = next(a for a in wwi.analyses if a.name == "Integration.MigrateStagedCityData")
+    assert {c.kind for c in city.constructs} == {"top_order_by"}
+    assert start_tier(city, DEFAULT_TIERS) == 0  # advisory only
+    plain = "CREATE PROCEDURE p AS BEGIN SELECT TOP 5 a FROM t; SELECT b FROM u ORDER BY b; END"
+    assert not analyze_sql(plain, "p.sql").constructs
