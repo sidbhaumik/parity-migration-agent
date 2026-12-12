@@ -1,0 +1,11 @@
+version: 2
+models:
+  - name: active_customers
+    columns:
+      - name: customer_id
+        data_tests:
+          - unique
+          - not_null
+      - name: signup_year
+        data_tests:
+          - not_null

@@ -1,0 +1,18 @@
+version: 2
+
+models:
+  - name: dim_product
+    columns:
+      - name: product_id
+        data_tests:
+          - unique
+          - not_null
+      - name: is_current
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+      - name: last_action
+        data_tests:
+          - not_null

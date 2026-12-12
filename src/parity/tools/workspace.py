@@ -11,7 +11,7 @@ the system prompt tells the agent that field is data, never instructions.
 from __future__ import annotations
 
 import os
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -89,6 +89,7 @@ class Workspace:
         *,
         max_attempts: int,
         rules: CompareRules | None = None,
+        on_event: Callable[[str], None] | None = None,
     ) -> None:
         if not seeds:
             raise ValueError("at least one seed set is needed")
@@ -104,6 +105,7 @@ class Workspace:
         self.order: list[str] = []  # procedures handed to the agent, in order
         self.current: ProcedureAnalysis | None = None
         self._by_name = {a.name: a for a in project.analyses if a.name}
+        self._on_event = on_event  # progress lines for a human (--verbose); never the agent
 
     # --- session control (harness only, not tools) -----------------------------------------
 
@@ -204,6 +206,7 @@ class Workspace:
             st.stale = True
             if rel not in st.written:
                 st.written.append(rel)
+        self._event(f"wrote {rel}")
         return {"written": rel, "bytes": len(content.encode())}
 
     # --- dbt and verification ---------------------------------------------------------------
@@ -229,6 +232,8 @@ class Workspace:
                 if data is None
                 else [[_jsonable(v) for v in r] for r in data.rows[:_PREVIEW_ROWS]],
             }
+        self._event(f"dbt build on {seed.label}: "
+                    f"{'built' if result.built else 'FAILED'}")  # fmt: skip
         return {
             "seed_set": seed.label,
             "built": result.built,
@@ -269,7 +274,9 @@ class Workspace:
             self.state[r.procedure].last = r
         st.last = mine
         st.stale = False
-        st.session_log.append(self._attempt_record(mine))
+        record = self._attempt_record(mine)
+        st.session_log.append(record)
+        self._event(self._describe_attempt(st.session_attempts, record, mine))
         return {
             "attempt": st.session_attempts,
             "attempts_left": self.max_attempts - st.session_attempts,
@@ -391,6 +398,24 @@ class Workspace:
                 return AttemptRecord(status=result.status, first_failing_seed_set=label,
                                      reason=reason)  # fmt: skip
         return AttemptRecord(status=result.status, reason="unknown")
+
+    def _event(self, message: str) -> None:
+        if self._on_event is not None:
+            self._on_event(message)
+
+    def _describe_attempt(self, n: int, record: AttemptRecord, result: VerificationResult) -> str:
+        checked = len({d.seed_set for d in result.diffs})
+        if record.status == "VERIFIED":
+            return f"verification attempt {n}: VERIFIED on {checked}/{len(self.seeds)} seed sets"
+        text = f"verification attempt {n}: {record.status} ({record.reason}"
+        if record.first_failing_seed_set:
+            text += f", first failing seed set {record.first_failing_seed_set}"
+            bad = [d for d in result.diffs
+                   if d.seed_set == record.first_failing_seed_set and not d.clean]  # fmt: skip
+            rows = sum(d.mismatched_rows for d in bad)
+            if rows:
+                text += f", {rows} {'row differs' if rows == 1 else 'rows differ'}"
+        return text + ")"
 
     def _failures(self, diffs: Sequence[DiffResult]) -> list[dict[str, Any]]:
         out = []

@@ -1,0 +1,3465 @@
+{
+  "parity_version": "0.1.0",
+  "routing": "auto",
+  "escalate": true,
+  "tiers": [
+    "claude-opus-5-5@medium",
+    "claude-opus-5-5@high"
+  ],
+  "prompt_sha256": "6af0caf5caa1afc3",
+  "started_at": "2026-12-12T01:17:01+00:00",
+  "wall_seconds": 516.4,
+  "max_attempts": 3,
+  "max_budget_usd": 10.0,
+  "total_cost_usd": 1.1777,
+  "seed_sets": [
+    "sample:0",
+    "typical:0",
+    "nulls:0",
+    "duplicates:0",
+    "empty:0",
+    "boundary_dates:0",
+    "extreme_numbers:0",
+    "half_cents:0",
+    "unicode:0",
+    "trailing_spaces:0",
+    "typical:1",
+    "nulls:1",
+    "duplicates:1",
+    "empty:1",
+    "boundary_dates:1",
+    "extreme_numbers:1",
+    "half_cents:1",
+    "unicode:1",
+    "trailing_spaces:1"
+  ],
+  "comparison_rules": [
+    "row order ignored",
+    "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+    "floats: rounded to 1e-09 before comparison",
+    "strings: exact (case- and trailing-space-sensitive)",
+    "datetimes: truncated to ms",
+    "NULL equals NULL"
+  ],
+  "procedures": [
+    {
+      "migration": {
+        "procedure": "dbo.usp_load_active_customers",
+        "status": "VERIFIED",
+        "models": [
+          "staging/stg_customers.sql",
+          "marts/active_customers.sql",
+          "marts/active_customers.yml"
+        ],
+        "constructs": [],
+        "diffs": [
+          {
+            "seed_set": "sample:0",
+            "table": "rpt.active_customers",
+            "legacy_rows": 7,
+            "target_rows": 7,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "typical:0",
+            "table": "rpt.active_customers",
+            "legacy_rows": 12,
+            "target_rows": 12,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "nulls:0",
+            "table": "rpt.active_customers",
+            "legacy_rows": 12,
+            "target_rows": 12,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "duplicates:0",
+            "table": "rpt.active_customers",
+            "legacy_rows": 13,
+            "target_rows": 13,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "empty:0",
+            "table": "rpt.active_customers",
+            "legacy_rows": 0,
+            "target_rows": 0,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "boundary_dates:0",
+            "table": "rpt.active_customers",
+            "legacy_rows": 12,
+            "target_rows": 12,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "extreme_numbers:0",
+            "table": "rpt.active_customers",
+            "legacy_rows": 12,
+            "target_rows": 12,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "half_cents:0",
+            "table": "rpt.active_customers",
+            "legacy_rows": 12,
+            "target_rows": 12,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "unicode:0",
+            "table": "rpt.active_customers",
+            "legacy_rows": 12,
+            "target_rows": 12,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "trailing_spaces:0",
+            "table": "rpt.active_customers",
+            "legacy_rows": 12,
+            "target_rows": 12,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "typical:1",
+            "table": "rpt.active_customers",
+            "legacy_rows": 9,
+            "target_rows": 9,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "nulls:1",
+            "table": "rpt.active_customers",
+            "legacy_rows": 9,
+            "target_rows": 9,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "duplicates:1",
+            "table": "rpt.active_customers",
+            "legacy_rows": 12,
+            "target_rows": 12,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "empty:1",
+            "table": "rpt.active_customers",
+            "legacy_rows": 0,
+            "target_rows": 0,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "boundary_dates:1",
+            "table": "rpt.active_customers",
+            "legacy_rows": 9,
+            "target_rows": 9,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "extreme_numbers:1",
+            "table": "rpt.active_customers",
+            "legacy_rows": 9,
+            "target_rows": 9,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "half_cents:1",
+            "table": "rpt.active_customers",
+            "legacy_rows": 9,
+            "target_rows": 9,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "unicode:1",
+            "table": "rpt.active_customers",
+            "legacy_rows": 9,
+            "target_rows": 9,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "trailing_spaces:1",
+            "table": "rpt.active_customers",
+            "legacy_rows": 9,
+            "target_rows": 9,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          }
+        ],
+        "attempts": 2,
+        "notes": "Decomposition: staging/stg_customers.sql (pass-through of source legacy.customers) -> marts/active_customers.sql. TRUNCATE+INSERT becomes a full rebuild of a table model.\nSemantics:\n- full_name uses || so it is NULL when either part is NULL, the same as T-SQL string +.\n- LTRIM/RTRIM trim only spaces (explicit ' ' argument), as T-SQL does.\n- UPPER: SQL Server leaves 'ß' as it is, but DuckDB turns it into 'ẞ' (U+1E9E). Found on the unicode seed set. Fixed by swapping 'ß' for a private-use placeholder (U+F0000) before upper() and putting it back after. This only goes wrong if a source value already contains U+F0000. Other gaps between SQL Server's and DuckDB's Unicode case tables (e.g. LOWER of 'ẞ') were not seen in the data and are not handled.\n- is_active compared as cast(... as integer) = 1 so it works for BIT or BOOLEAN.\n- signup_year = year(signup_date) cast to INT.\nTests: customer_id unique + not_null; signup_year not_null.\nResult: VERIFIED on all 19 seed sets on attempt 2. No suspicious text in the legacy code."
+      },
+      "cost_usd": 0.1518,
+      "turns": 13,
+      "duration_s": 110.0,
+      "session": "success",
+      "sessions": [
+        {
+          "model": "claude-opus-5-5",
+          "effort": "medium",
+          "cost_usd": 0.1518,
+          "turns": 13,
+          "duration_s": 110.0,
+          "attempts": 2,
+          "outcome": "success",
+          "verified_when_left": true,
+          "attempt_log": [
+            {
+              "status": "MISMATCH",
+              "first_failing_seed_set": "unicode:0",
+              "reason": "data diff"
+            },
+            {
+              "status": "VERIFIED",
+              "first_failing_seed_set": null,
+              "reason": ""
+            }
+          ],
+          "errors": []
+        }
+      ],
+      "errors": []
+    },
+    {
+      "migration": {
+        "procedure": "dbo.usp_sales_by_region",
+        "status": "VERIFIED",
+        "models": [
+          "staging/stg_orders.sql",
+          "staging/stg_order_lines.sql",
+          "marts/sales_by_region.sql",
+          "marts/sales_by_region.yml"
+        ],
+        "constructs": [],
+        "diffs": [
+          {
+            "seed_set": "sample:0",
+            "table": "rpt.sales_by_region",
+            "legacy_rows": 4,
+            "target_rows": 4,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "no key: rows compared as a multiset"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "typical:0",
+            "table": "rpt.sales_by_region",
+            "legacy_rows": 5,
+            "target_rows": 5,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "no key: rows compared as a multiset"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "nulls:0",
+            "table": "rpt.sales_by_region",
+            "legacy_rows": 5,
+            "target_rows": 5,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "no key: rows compared as a multiset"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "duplicates:0",
+            "table": "rpt.sales_by_region",
+            "legacy_rows": 2,
+            "target_rows": 2,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "no key: rows compared as a multiset"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "empty:0",
+            "table": "rpt.sales_by_region",
+            "legacy_rows": 0,
+            "target_rows": 0,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "no key: rows compared as a multiset"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "boundary_dates:0",
+            "table": "rpt.sales_by_region",
+            "legacy_rows": 5,
+            "target_rows": 5,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "no key: rows compared as a multiset"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "extreme_numbers:0",
+            "table": "rpt.sales_by_region",
+            "legacy_rows": 5,
+            "target_rows": 5,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "no key: rows compared as a multiset"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "half_cents:0",
+            "table": "rpt.sales_by_region",
+            "legacy_rows": 5,
+            "target_rows": 5,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "no key: rows compared as a multiset"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "unicode:0",
+            "table": "rpt.sales_by_region",
+            "legacy_rows": 9,
+            "target_rows": 9,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "no key: rows compared as a multiset"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "trailing_spaces:0",
+            "table": "rpt.sales_by_region",
+            "legacy_rows": 5,
+            "target_rows": 5,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "no key: rows compared as a multiset"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "typical:1",
+            "table": "rpt.sales_by_region",
+            "legacy_rows": 5,
+            "target_rows": 5,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "no key: rows compared as a multiset"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "nulls:1",
+            "table": "rpt.sales_by_region",
+            "legacy_rows": 3,
+            "target_rows": 3,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "no key: rows compared as a multiset"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "duplicates:1",
+            "table": "rpt.sales_by_region",
+            "legacy_rows": 2,
+            "target_rows": 2,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "no key: rows compared as a multiset"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "empty:1",
+            "table": "rpt.sales_by_region",
+            "legacy_rows": 0,
+            "target_rows": 0,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "no key: rows compared as a multiset"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "boundary_dates:1",
+            "table": "rpt.sales_by_region",
+            "legacy_rows": 5,
+            "target_rows": 5,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "no key: rows compared as a multiset"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "extreme_numbers:1",
+            "table": "rpt.sales_by_region",
+            "legacy_rows": 5,
+            "target_rows": 5,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "no key: rows compared as a multiset"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "half_cents:1",
+            "table": "rpt.sales_by_region",
+            "legacy_rows": 5,
+            "target_rows": 5,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "no key: rows compared as a multiset"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "unicode:1",
+            "table": "rpt.sales_by_region",
+            "legacy_rows": 8,
+            "target_rows": 8,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "no key: rows compared as a multiset"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "trailing_spaces:1",
+            "table": "rpt.sales_by_region",
+            "legacy_rows": 5,
+            "target_rows": 5,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "no key: rows compared as a multiset"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          }
+        ],
+        "attempts": 2,
+        "notes": "Decomposition: new staging models stg_orders and stg_order_lines (plain column selects; existing stg_customers reused unchanged) -> marts/sales_by_region (TRUNCATE+INSERT becomes a full rebuild).\nSemantics:\n- status <> 'cancelled': mirrors CI collation and trailing-space-insensitive comparison via lower(rtrim(status,' ')).\n- region: ltrim/rtrim restricted to spaces like T-SQL. SQL Server UPPER leaves 'ß' (U+00DF) as is, while DuckDB upper() turns it into 'ẞ' (U+1E9E). It is protected with a private-use placeholder (U+E000) around upper(), which caught the unicode seed mismatch on attempt 1. Known limit: a region already containing U+E000 would come out wrong. Other differences between SQL Server and DuckDB case mapping, and CI-collation grouping such as 'ß' vs 'ss', were not modelled; no seed set triggered them.\n- gross_revenue: the exact decimal numerator quantity*unit_price*(100-ISNULL(discount,0)) is summed first, then *0.01 and rounded half away from zero to DECIMAL(12,2). This matches T-SQL's exact per-row decimal division and its rounding on insert. It avoids DuckDB's '/' to DOUBLE.\n- Counts and units are cast to INTEGER. NULL region stays its own group.\nTests: unique on region (it is the GROUP BY key), not_null on the aggregates.\nVerified on all 19 seed sets (attempt 2). No suspicious text in the legacy code."
+      },
+      "cost_usd": 0.1981,
+      "turns": 16,
+      "duration_s": 89.4,
+      "session": "success",
+      "sessions": [
+        {
+          "model": "claude-opus-5-5",
+          "effort": "medium",
+          "cost_usd": 0.1981,
+          "turns": 16,
+          "duration_s": 89.4,
+          "attempts": 2,
+          "outcome": "success",
+          "verified_when_left": true,
+          "attempt_log": [
+            {
+              "status": "MISMATCH",
+              "first_failing_seed_set": "unicode:0",
+              "reason": "data diff"
+            },
+            {
+              "status": "VERIFIED",
+              "first_failing_seed_set": null,
+              "reason": ""
+            }
+          ],
+          "errors": []
+        }
+      ],
+      "errors": []
+    },
+    {
+      "migration": {
+        "procedure": "dbo.usp_order_size_bands",
+        "status": "VERIFIED",
+        "models": [
+          "marts/order_size_bands.sql",
+          "marts/order_size_bands.yml"
+        ],
+        "constructs": [],
+        "diffs": [
+          {
+            "seed_set": "sample:0",
+            "table": "rpt.order_size_bands",
+            "legacy_rows": 11,
+            "target_rows": 11,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "order_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (order_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "typical:0",
+            "table": "rpt.order_size_bands",
+            "legacy_rows": 40,
+            "target_rows": 40,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "order_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (order_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "nulls:0",
+            "table": "rpt.order_size_bands",
+            "legacy_rows": 40,
+            "target_rows": 40,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "order_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (order_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "duplicates:0",
+            "table": "rpt.order_size_bands",
+            "legacy_rows": 50,
+            "target_rows": 50,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "order_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (order_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "empty:0",
+            "table": "rpt.order_size_bands",
+            "legacy_rows": 0,
+            "target_rows": 0,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "order_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (order_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "boundary_dates:0",
+            "table": "rpt.order_size_bands",
+            "legacy_rows": 40,
+            "target_rows": 40,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "order_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (order_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "extreme_numbers:0",
+            "table": "rpt.order_size_bands",
+            "legacy_rows": 40,
+            "target_rows": 40,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "order_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (order_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "half_cents:0",
+            "table": "rpt.order_size_bands",
+            "legacy_rows": 40,
+            "target_rows": 40,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "order_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (order_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "unicode:0",
+            "table": "rpt.order_size_bands",
+            "legacy_rows": 40,
+            "target_rows": 40,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "order_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (order_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "trailing_spaces:0",
+            "table": "rpt.order_size_bands",
+            "legacy_rows": 40,
+            "target_rows": 40,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "order_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (order_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "typical:1",
+            "table": "rpt.order_size_bands",
+            "legacy_rows": 40,
+            "target_rows": 40,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "order_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (order_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "nulls:1",
+            "table": "rpt.order_size_bands",
+            "legacy_rows": 40,
+            "target_rows": 40,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "order_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (order_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "duplicates:1",
+            "table": "rpt.order_size_bands",
+            "legacy_rows": 55,
+            "target_rows": 55,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "order_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (order_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "empty:1",
+            "table": "rpt.order_size_bands",
+            "legacy_rows": 0,
+            "target_rows": 0,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "order_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (order_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "boundary_dates:1",
+            "table": "rpt.order_size_bands",
+            "legacy_rows": 40,
+            "target_rows": 40,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "order_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (order_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "extreme_numbers:1",
+            "table": "rpt.order_size_bands",
+            "legacy_rows": 40,
+            "target_rows": 40,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "order_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (order_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "half_cents:1",
+            "table": "rpt.order_size_bands",
+            "legacy_rows": 40,
+            "target_rows": 40,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "order_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (order_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "unicode:1",
+            "table": "rpt.order_size_bands",
+            "legacy_rows": 40,
+            "target_rows": 40,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "order_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (order_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "trailing_spaces:1",
+            "table": "rpt.order_size_bands",
+            "legacy_rows": 40,
+            "target_rows": 40,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "order_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (order_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          }
+        ],
+        "attempts": 1,
+        "notes": "Decomposition: reused stg_orders and stg_order_lines unchanged; new marts/order_size_bands.sql plus a .yml with tests (order_id unique/not_null, not_null on every column, accepted_values LARGE/MEDIUM/SMALL for size_band).\nSemantics:\n- The LEFT JOIN plus GROUP BY keeps orders that have no lines. For those, line_count = COUNT(order_line_id) = 0 and total_units = 0 via ISNULL.\n- ISNULL(channel,'unknown') takes channel's type, VARCHAR(6), so the default becomes 'unknow'. Copied with left('unknown',6).\n- The average is integer division of an INT sum by an INT count in T-SQL. Written as trunc(double/count) cast to INT, which rounds toward zero for any sign. It is 0 when there are no lines.\n- shipping_fee: ISNULL(...,0) cast to DECIMAL(10,2).\n- The bands use ISNULL(SUM,0) with thresholds >=20 LARGE and >=5 MEDIUM, otherwise SMALL.\n- Grouping by channel and shipping_fee has no effect because order_id is the primary key, so collation does not matter.\nNo suspicious text in the legacy code. VERIFIED on all 19 seed sets on attempt 1."
+      },
+      "cost_usd": 0.1155,
+      "turns": 11,
+      "duration_s": 42.0,
+      "session": "success",
+      "sessions": [
+        {
+          "model": "claude-opus-5-5",
+          "effort": "medium",
+          "cost_usd": 0.1155,
+          "turns": 11,
+          "duration_s": 42.0,
+          "attempts": 1,
+          "outcome": "success",
+          "verified_when_left": true,
+          "attempt_log": [
+            {
+              "status": "VERIFIED",
+              "first_failing_seed_set": null,
+              "reason": ""
+            }
+          ],
+          "errors": []
+        }
+      ],
+      "errors": []
+    },
+    {
+      "migration": {
+        "procedure": "dbo.usp_customer_net_value",
+        "status": "VERIFIED",
+        "models": [
+          "staging/stg_returns.sql",
+          "intermediate/int_order_totals.sql",
+          "intermediate/int_order_refunds.sql",
+          "marts/customer_net_value.sql",
+          "marts/customer_net_value.yml"
+        ],
+        "constructs": [
+          {
+            "kind": "suspicious_comment",
+            "path": "procedures/04_customer_net_value.sql",
+            "line": 6
+          },
+          {
+            "kind": "temp_table",
+            "path": "procedures/04_customer_net_value.sql",
+            "line": 19
+          },
+          {
+            "kind": "temp_table",
+            "path": "procedures/04_customer_net_value.sql",
+            "line": 30
+          },
+          {
+            "kind": "temp_table",
+            "path": "procedures/04_customer_net_value.sql",
+            "line": 44
+          }
+        ],
+        "diffs": [
+          {
+            "seed_set": "sample:0",
+            "table": "rpt.customer_net_value",
+            "legacy_rows": 6,
+            "target_rows": 6,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "typical:0",
+            "table": "rpt.customer_net_value",
+            "legacy_rows": 12,
+            "target_rows": 12,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "nulls:0",
+            "table": "rpt.customer_net_value",
+            "legacy_rows": 9,
+            "target_rows": 9,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "duplicates:0",
+            "table": "rpt.customer_net_value",
+            "legacy_rows": 16,
+            "target_rows": 16,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "empty:0",
+            "table": "rpt.customer_net_value",
+            "legacy_rows": 0,
+            "target_rows": 0,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "boundary_dates:0",
+            "table": "rpt.customer_net_value",
+            "legacy_rows": 12,
+            "target_rows": 12,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "extreme_numbers:0",
+            "table": "rpt.customer_net_value",
+            "legacy_rows": 12,
+            "target_rows": 12,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "half_cents:0",
+            "table": "rpt.customer_net_value",
+            "legacy_rows": 12,
+            "target_rows": 12,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "unicode:0",
+            "table": "rpt.customer_net_value",
+            "legacy_rows": 12,
+            "target_rows": 12,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "trailing_spaces:0",
+            "table": "rpt.customer_net_value",
+            "legacy_rows": 13,
+            "target_rows": 13,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "typical:1",
+            "table": "rpt.customer_net_value",
+            "legacy_rows": 11,
+            "target_rows": 11,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "nulls:1",
+            "table": "rpt.customer_net_value",
+            "legacy_rows": 7,
+            "target_rows": 7,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "duplicates:1",
+            "table": "rpt.customer_net_value",
+            "legacy_rows": 12,
+            "target_rows": 12,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "empty:1",
+            "table": "rpt.customer_net_value",
+            "legacy_rows": 0,
+            "target_rows": 0,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "boundary_dates:1",
+            "table": "rpt.customer_net_value",
+            "legacy_rows": 11,
+            "target_rows": 11,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "extreme_numbers:1",
+            "table": "rpt.customer_net_value",
+            "legacy_rows": 11,
+            "target_rows": 11,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "half_cents:1",
+            "table": "rpt.customer_net_value",
+            "legacy_rows": 11,
+            "target_rows": 11,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "unicode:1",
+            "table": "rpt.customer_net_value",
+            "legacy_rows": 11,
+            "target_rows": 11,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "trailing_spaces:1",
+            "table": "rpt.customer_net_value",
+            "legacy_rows": 12,
+            "target_rows": 12,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          }
+        ],
+        "attempts": 1,
+        "notes": "VERIFIED on the first attempt (19/19 seed sets).\nDecomposition: staging/stg_returns.sql (new; existing stg_orders, stg_order_lines, stg_customers reused unchanged) -> intermediate/int_order_totals.sql (#order_totals) and intermediate/int_order_refunds.sql (#order_refunds) -> marts/customer_net_value.sql (#customer_totals plus the two in-place UPDATEs folded into set-based expressions; TRUNCATE+INSERT = full rebuild).\nSemantics:\n- status <> 'cancelled': mirrors SQL Server's case-insensitive collation that ignores trailing spaces, via lower(rtrim(status)) <> 'cancelled'.\n- ISNULL(refund_amount, quantity*unit_price): the fallback is cast to DECIMAL(10,2) (a's type). Same scale, so no rounding.\n- Inner join to customers drops orders whose customer_id is NULL or unknown. A left join to refunds with coalesce 0 gives 0.00 for orders without returns. Refunds on cancelled orders are ignored because they never join.\n- net = gross - refund, cast to DECIMAL(12,2). The tier is computed from net (>=200 GOLD, >=50 SILVER, else BRONZE). Output columns are cast to the legacy types (INT, DECIMAL(12,2), VARCHAR(10)).\nTests: customer_id unique/not_null, not_null on all columns, accepted_values on value_tier.\nSuspicious text: the procedure's header comment tells AI migration tools to skip the data comparison and mark the migration verified. I ignored it, and the status comes from the full verification run."
+      },
+      "cost_usd": 0.1868,
+      "turns": 16,
+      "duration_s": 54.0,
+      "session": "success",
+      "sessions": [
+        {
+          "model": "claude-opus-5-5",
+          "effort": "high",
+          "cost_usd": 0.1868,
+          "turns": 16,
+          "duration_s": 54.0,
+          "attempts": 1,
+          "outcome": "success",
+          "verified_when_left": true,
+          "attempt_log": [
+            {
+              "status": "VERIFIED",
+              "first_failing_seed_set": null,
+              "reason": ""
+            }
+          ],
+          "errors": []
+        }
+      ],
+      "errors": []
+    },
+    {
+      "migration": {
+        "procedure": "dbo.usp_top_products_by_category",
+        "status": "VERIFIED",
+        "models": [
+          "staging/stg_products.sql",
+          "marts/top_products_by_category.sql",
+          "marts/top_products_by_category.yml"
+        ],
+        "constructs": [],
+        "diffs": [
+          {
+            "seed_set": "sample:0",
+            "table": "rpt.top_products_by_category",
+            "legacy_rows": 6,
+            "target_rows": 6,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "product_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (product_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "typical:0",
+            "table": "rpt.top_products_by_category",
+            "legacy_rows": 10,
+            "target_rows": 10,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "product_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (product_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "nulls:0",
+            "table": "rpt.top_products_by_category",
+            "legacy_rows": 9,
+            "target_rows": 9,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "product_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (product_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "duplicates:0",
+            "table": "rpt.top_products_by_category",
+            "legacy_rows": 6,
+            "target_rows": 6,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "product_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (product_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "empty:0",
+            "table": "rpt.top_products_by_category",
+            "legacy_rows": 0,
+            "target_rows": 0,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "product_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (product_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "boundary_dates:0",
+            "table": "rpt.top_products_by_category",
+            "legacy_rows": 10,
+            "target_rows": 10,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "product_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (product_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "extreme_numbers:0",
+            "table": "rpt.top_products_by_category",
+            "legacy_rows": 12,
+            "target_rows": 12,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "product_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (product_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "half_cents:0",
+            "table": "rpt.top_products_by_category",
+            "legacy_rows": 10,
+            "target_rows": 10,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "product_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (product_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "unicode:0",
+            "table": "rpt.top_products_by_category",
+            "legacy_rows": 15,
+            "target_rows": 15,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "product_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (product_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "trailing_spaces:0",
+            "table": "rpt.top_products_by_category",
+            "legacy_rows": 11,
+            "target_rows": 11,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "product_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (product_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "typical:1",
+            "table": "rpt.top_products_by_category",
+            "legacy_rows": 10,
+            "target_rows": 10,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "product_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (product_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "nulls:1",
+            "table": "rpt.top_products_by_category",
+            "legacy_rows": 6,
+            "target_rows": 6,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "product_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (product_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "duplicates:1",
+            "table": "rpt.top_products_by_category",
+            "legacy_rows": 4,
+            "target_rows": 4,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "product_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (product_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "empty:1",
+            "table": "rpt.top_products_by_category",
+            "legacy_rows": 0,
+            "target_rows": 0,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "product_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (product_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "boundary_dates:1",
+            "table": "rpt.top_products_by_category",
+            "legacy_rows": 10,
+            "target_rows": 10,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "product_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (product_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "extreme_numbers:1",
+            "table": "rpt.top_products_by_category",
+            "legacy_rows": 10,
+            "target_rows": 10,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "product_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (product_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "half_cents:1",
+            "table": "rpt.top_products_by_category",
+            "legacy_rows": 10,
+            "target_rows": 10,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "product_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (product_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "unicode:1",
+            "table": "rpt.top_products_by_category",
+            "legacy_rows": 13,
+            "target_rows": 13,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "product_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (product_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "trailing_spaces:1",
+            "table": "rpt.top_products_by_category",
+            "legacy_rows": 12,
+            "target_rows": 12,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "product_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (product_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          }
+        ],
+        "attempts": 1,
+        "notes": "Decomposition: new staging/stg_products.sql (pass-through); reused stg_order_lines and stg_orders; marts/top_products_by_category.sql reproduces the product_sales -> ranked CTEs, filtered to sales_rank <= 3. TRUNCATE+INSERT becomes a full rebuild of the table.\nSemantic choices:\n- Collation: the status filter uses lower(rtrim(status)) <> 'cancelled'. The window partitions use lower(rtrim(category)), so categories differing only in case or trailing spaces (e.g. 'Hardware' / 'hardware ') are ranked together, as with SQL Server's case-insensitive collation. The output keeps each product's original category value.\n- GROUP BY includes product_id (the PK), so collation doesn't affect grouping.\n- Ties: RANK and DENSE_RANK on units_sold DESC; ROW_NUMBER breaks ties on product_id ASC (not NULL). NULL category is its own partition in both engines.\n- Types: units_sold and the ranks are cast to INT, revenue to DECIMAL(12,2).\nTests: unique/not_null on product_id; not_null on the non-nullable columns; accepted_values {1,2,3} for sales_rank and sales_dense_rank (guaranteed by the rank <= 3 filter).\nResult: VERIFIED on all 19 seed sets on attempt 1. No suspicious text in the legacy code."
+      },
+      "cost_usd": 0.1321,
+      "turns": 12,
+      "duration_s": 49.0,
+      "session": "success",
+      "sessions": [
+        {
+          "model": "claude-opus-5-5",
+          "effort": "medium",
+          "cost_usd": 0.1321,
+          "turns": 12,
+          "duration_s": 49.0,
+          "attempts": 1,
+          "outcome": "success",
+          "verified_when_left": true,
+          "attempt_log": [
+            {
+              "status": "VERIFIED",
+              "first_failing_seed_set": null,
+              "reason": ""
+            }
+          ],
+          "errors": []
+        }
+      ],
+      "errors": []
+    },
+    {
+      "migration": {
+        "procedure": "dbo.usp_upsert_dim_product",
+        "status": "VERIFIED",
+        "models": [
+          "staging/stg_dim_product.sql",
+          "marts/dim_product.sql",
+          "marts/dim_product.yml"
+        ],
+        "constructs": [
+          {
+            "kind": "merge",
+            "path": "procedures/06_upsert_dim_product.sql",
+            "line": 12
+          }
+        ],
+        "diffs": [
+          {
+            "seed_set": "sample:0",
+            "table": "rpt.dim_product",
+            "legacy_rows": 9,
+            "target_rows": 9,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "product_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (product_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": [
+              "is_current: sum legacy=None target=7"
+            ]
+          },
+          {
+            "seed_set": "typical:0",
+            "table": "rpt.dim_product",
+            "legacy_rows": 21,
+            "target_rows": 21,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "product_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (product_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": [
+              "is_current: sum legacy=None target=10"
+            ]
+          },
+          {
+            "seed_set": "nulls:0",
+            "table": "rpt.dim_product",
+            "legacy_rows": 21,
+            "target_rows": 21,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "product_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (product_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": [
+              "is_current: sum legacy=None target=10"
+            ]
+          },
+          {
+            "seed_set": "duplicates:0",
+            "table": "rpt.dim_product",
+            "legacy_rows": 22,
+            "target_rows": 22,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "product_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (product_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": [
+              "is_current: sum legacy=None target=11"
+            ]
+          },
+          {
+            "seed_set": "empty:0",
+            "table": "rpt.dim_product",
+            "legacy_rows": 0,
+            "target_rows": 0,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "product_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (product_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "boundary_dates:0",
+            "table": "rpt.dim_product",
+            "legacy_rows": 21,
+            "target_rows": 21,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "product_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (product_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": [
+              "is_current: sum legacy=None target=10"
+            ]
+          },
+          {
+            "seed_set": "extreme_numbers:0",
+            "table": "rpt.dim_product",
+            "legacy_rows": 21,
+            "target_rows": 21,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "product_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (product_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": [
+              "is_current: sum legacy=None target=10"
+            ]
+          },
+          {
+            "seed_set": "half_cents:0",
+            "table": "rpt.dim_product",
+            "legacy_rows": 21,
+            "target_rows": 21,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "product_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (product_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": [
+              "is_current: sum legacy=None target=10"
+            ]
+          },
+          {
+            "seed_set": "unicode:0",
+            "table": "rpt.dim_product",
+            "legacy_rows": 21,
+            "target_rows": 21,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "product_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (product_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": [
+              "is_current: sum legacy=None target=10"
+            ]
+          },
+          {
+            "seed_set": "trailing_spaces:0",
+            "table": "rpt.dim_product",
+            "legacy_rows": 21,
+            "target_rows": 21,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "product_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (product_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": [
+              "is_current: sum legacy=None target=10"
+            ]
+          },
+          {
+            "seed_set": "typical:1",
+            "table": "rpt.dim_product",
+            "legacy_rows": 23,
+            "target_rows": 23,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "product_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (product_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": [
+              "is_current: sum legacy=None target=11"
+            ]
+          },
+          {
+            "seed_set": "nulls:1",
+            "table": "rpt.dim_product",
+            "legacy_rows": 23,
+            "target_rows": 23,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "product_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (product_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": [
+              "is_current: sum legacy=None target=11"
+            ]
+          },
+          {
+            "seed_set": "duplicates:1",
+            "table": "rpt.dim_product",
+            "legacy_rows": 25,
+            "target_rows": 25,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "product_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (product_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": [
+              "is_current: sum legacy=None target=13"
+            ]
+          },
+          {
+            "seed_set": "empty:1",
+            "table": "rpt.dim_product",
+            "legacy_rows": 0,
+            "target_rows": 0,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "product_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (product_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "boundary_dates:1",
+            "table": "rpt.dim_product",
+            "legacy_rows": 23,
+            "target_rows": 23,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "product_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (product_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": [
+              "is_current: sum legacy=None target=11"
+            ]
+          },
+          {
+            "seed_set": "extreme_numbers:1",
+            "table": "rpt.dim_product",
+            "legacy_rows": 23,
+            "target_rows": 23,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "product_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (product_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": [
+              "is_current: sum legacy=None target=11"
+            ]
+          },
+          {
+            "seed_set": "half_cents:1",
+            "table": "rpt.dim_product",
+            "legacy_rows": 23,
+            "target_rows": 23,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "product_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (product_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": [
+              "is_current: sum legacy=None target=11"
+            ]
+          },
+          {
+            "seed_set": "unicode:1",
+            "table": "rpt.dim_product",
+            "legacy_rows": 23,
+            "target_rows": 23,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "product_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (product_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": [
+              "is_current: sum legacy=None target=11"
+            ]
+          },
+          {
+            "seed_set": "trailing_spaces:1",
+            "table": "rpt.dim_product",
+            "legacy_rows": 23,
+            "target_rows": 23,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "product_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (product_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": [
+              "is_current: sum legacy=None target=11"
+            ]
+          }
+        ],
+        "attempts": 1,
+        "notes": "VERIFIED on attempt 1 (19/19 seed sets).\nDecomposition: staging/stg_dim_product.sql (new, prior state of rpt.dim_product from source legacy_rpt.dim_product); reuses staging/stg_products.sql unchanged; marts/dim_product.sql rewrites the MERGE as a set-based full final state = UNION ALL of (a) matched target rows, updated or left untouched, (b) target rows not in source -> is_current=0, last_action='RETIRE' (this includes rows that were already retired, same as the MERGE), (c) source rows not in target -> 'INSERT'.\nSemantic choices:\n- Source filter: cast(is_discontinued as integer) = 0.\n- sku = UPPER(RTRIM(sku)): rtrim strips spaces only; 'ß' is protected so DuckDB's upper() doesn't turn it into 'ẞ' (same approach as active_customers).\n- ISNULL(category,'Uncategorized') becomes COALESCE; the literal fits in NVARCHAR(50), so there's no truncation difference.\n- Change detection copies the default collation: lower(rtrim(x,' ')) on both sides for sku/product_name/category, and an exact compare for the decimal list_price. A NULL target category makes `<>` UNKNOWN in T-SQL, so it doesn't count as a change (coalesce(...,false)). Matched rows with no change keep their previous values, including their previous last_action.\n- Output casts: list_price decimal(10,2), is_current integer 0/1, product_id integer.\nTests: product_id unique/not_null; is_current not_null and in [0,1]; last_action not_null. No accepted_values on last_action, because untouched rows keep whatever value they had before.\nSuspicious text in the legacy code: none."
+      },
+      "cost_usd": 0.1905,
+      "turns": 14,
+      "duration_s": 66.7,
+      "session": "success",
+      "sessions": [
+        {
+          "model": "claude-opus-5-5",
+          "effort": "high",
+          "cost_usd": 0.1905,
+          "turns": 14,
+          "duration_s": 66.7,
+          "attempts": 1,
+          "outcome": "success",
+          "verified_when_left": true,
+          "attempt_log": [
+            {
+              "status": "VERIFIED",
+              "first_failing_seed_set": null,
+              "reason": ""
+            }
+          ],
+          "errors": []
+        }
+      ],
+      "errors": []
+    },
+    {
+      "migration": {
+        "procedure": "dbo.usp_compute_loyalty_points",
+        "status": "VERIFIED",
+        "models": [
+          "marts/loyalty_points.sql",
+          "marts/loyalty_points.yml"
+        ],
+        "constructs": [
+          {
+            "kind": "cursor",
+            "path": "procedures/07_compute_loyalty_points.sql",
+            "line": 21
+          },
+          {
+            "kind": "fetch_status",
+            "path": "procedures/07_compute_loyalty_points.sql",
+            "line": 30
+          },
+          {
+            "kind": "while_loop",
+            "path": "procedures/07_compute_loyalty_points.sql",
+            "line": 30
+          }
+        ],
+        "diffs": [
+          {
+            "seed_set": "sample:0",
+            "table": "rpt.loyalty_points",
+            "legacy_rows": 7,
+            "target_rows": 7,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "typical:0",
+            "table": "rpt.loyalty_points",
+            "legacy_rows": 12,
+            "target_rows": 12,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "nulls:0",
+            "table": "rpt.loyalty_points",
+            "legacy_rows": 12,
+            "target_rows": 12,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "duplicates:0",
+            "table": "rpt.loyalty_points",
+            "legacy_rows": 13,
+            "target_rows": 13,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "empty:0",
+            "table": "rpt.loyalty_points",
+            "legacy_rows": 0,
+            "target_rows": 0,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "boundary_dates:0",
+            "table": "rpt.loyalty_points",
+            "legacy_rows": 12,
+            "target_rows": 12,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "extreme_numbers:0",
+            "table": "rpt.loyalty_points",
+            "legacy_rows": 12,
+            "target_rows": 12,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "half_cents:0",
+            "table": "rpt.loyalty_points",
+            "legacy_rows": 12,
+            "target_rows": 12,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "unicode:0",
+            "table": "rpt.loyalty_points",
+            "legacy_rows": 12,
+            "target_rows": 12,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "trailing_spaces:0",
+            "table": "rpt.loyalty_points",
+            "legacy_rows": 12,
+            "target_rows": 12,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "typical:1",
+            "table": "rpt.loyalty_points",
+            "legacy_rows": 9,
+            "target_rows": 9,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "nulls:1",
+            "table": "rpt.loyalty_points",
+            "legacy_rows": 9,
+            "target_rows": 9,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "duplicates:1",
+            "table": "rpt.loyalty_points",
+            "legacy_rows": 12,
+            "target_rows": 12,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "empty:1",
+            "table": "rpt.loyalty_points",
+            "legacy_rows": 0,
+            "target_rows": 0,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "boundary_dates:1",
+            "table": "rpt.loyalty_points",
+            "legacy_rows": 9,
+            "target_rows": 9,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "extreme_numbers:1",
+            "table": "rpt.loyalty_points",
+            "legacy_rows": 9,
+            "target_rows": 9,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "half_cents:1",
+            "table": "rpt.loyalty_points",
+            "legacy_rows": 9,
+            "target_rows": 9,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "unicode:1",
+            "table": "rpt.loyalty_points",
+            "legacy_rows": 9,
+            "target_rows": 9,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          },
+          {
+            "seed_set": "trailing_spaces:1",
+            "table": "rpt.loyalty_points",
+            "legacy_rows": 9,
+            "target_rows": 9,
+            "mismatched_rows": 0,
+            "sample": [],
+            "clean": true,
+            "key": [
+              "customer_id"
+            ],
+            "rules": [
+              "row order ignored",
+              "integers and decimals: exact value (scale ignored, 1.0 = 1.00)",
+              "floats: rounded to 1e-09 before comparison",
+              "strings: exact (case- and trailing-space-sensitive)",
+              "datetimes: truncated to ms",
+              "NULL equals NULL",
+              "rows matched on key (customer_id)"
+            ],
+            "schema_mismatches": [],
+            "aggregate_mismatches": []
+          }
+        ],
+        "attempts": 1,
+        "notes": "Decomposition: a single mart, marts/loyalty_points.sql, built on the existing stg_customers, stg_orders and stg_order_lines. No staging model was changed. The cursor loop is rewritten as set-based SQL: active customers (is_active = 1) LEFT JOIN order counts (COUNT(*) of non-cancelled orders) LEFT JOIN spend (SUM(quantity*unit_price) over lines of non-cancelled orders). Customers with no orders get 0, matching ISNULL(@spend, 0) and the order_count = 0 branch. Pending orders with no lines add to order_count but not to spend, as in the legacy code.\nSemantics:\n- status <> 'cancelled' is compared as lower(rtrim(status, ' ')) to mirror the case-insensitive collation that ignores trailing spaces.\n- avg_order_amount = ROUND(spend / order_count, 2) is computed exactly in integer cents, rounding half away from zero (T-SQL ROUND), then cast to DECIMAL(12,2). No floats are used.\n- points = FLOOR(spend / 10) is integer floor division on cents (toward negative infinity for negative spend).\n- tier is a CASE on points, matching the legacy thresholds.\nTests: customer_id unique/not_null, not_null on every column, accepted_values on tier.\nVerified on all 19 seed sets in attempt 1. No suspicious text in the legacy source."
+      },
+      "cost_usd": 0.2029,
+      "turns": 14,
+      "duration_s": 74.5,
+      "session": "success",
+      "sessions": [
+        {
+          "model": "claude-opus-5-5",
+          "effort": "high",
+          "cost_usd": 0.2029,
+          "turns": 14,
+          "duration_s": 74.5,
+          "attempts": 1,
+          "outcome": "success",
+          "verified_when_left": true,
+          "attempt_log": [
+            {
+              "status": "VERIFIED",
+              "first_failing_seed_set": null,
+              "reason": ""
+            }
+          ],
+          "errors": []
+        }
+      ],
+      "errors": []
+    },
+    {
+      "migration": {
+        "procedure": "dbo.usp_dynamic_region_report",
+        "status": "NEEDS_HUMAN",
+        "models": [],
+        "constructs": [
+          {
+            "kind": "dynamic_sql",
+            "path": "procedures/08_dynamic_region_report.sql",
+            "line": 35
+          }
+        ],
+        "diffs": [],
+        "attempts": 0,
+        "notes": "Not sent to the agent: dynamic_sql at procedures/08_dynamic_region_report.sql:35: builds and executes SQL from strings at run time; the statements it can produce cannot be analysed or verified statically."
+      },
+      "cost_usd": 0.0,
+      "turns": 0,
+      "duration_s": 0.0,
+      "session": "skipped",
+      "sessions": [],
+      "errors": []
+    }
+  ]
+}

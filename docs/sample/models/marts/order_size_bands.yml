@@ -1,0 +1,22 @@
+version: 2
+models:
+  - name: order_size_bands
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: channel
+        data_tests: [not_null]
+      - name: line_count
+        data_tests: [not_null]
+      - name: total_units
+        data_tests: [not_null]
+      - name: avg_units_per_line
+        data_tests: [not_null]
+      - name: shipping_fee
+        data_tests: [not_null]
+      - name: size_band
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['LARGE', 'MEDIUM', 'SMALL']

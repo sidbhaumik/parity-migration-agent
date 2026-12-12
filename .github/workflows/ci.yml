@@ -1,0 +1,33 @@
+# Lint and test on every push and pull request. No SQL Server and no Claude login here:
+# tests marked `mssql` skip when SQL Server is unreachable, and `sdk` tests are deselected.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.11"
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Lint
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+      - name: Test (no SQL Server, no Claude)
+        run: uv run pytest -q -m "not sdk"

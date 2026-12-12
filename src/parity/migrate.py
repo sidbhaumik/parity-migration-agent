@@ -72,6 +72,7 @@ class MigrateConfig:
     max_turns: int = DEFAULT_MAX_TURNS
     only: tuple[str, ...] = ()  # procedure names, bare names or file prefixes such as "01"
     seeds: tuple[int, ...] = (0, 1)
+    verbose: bool = False  # log each model write, dbt build and verification attempt
 
     def ladder(self, analysis: ProcedureAnalysis) -> list[Tier]:
         if self.routing == "fixed":
@@ -135,7 +136,9 @@ async def migrate(
     scaffold(cfg.out_dir, project.input_tables)
     log(f"Running {len(in_scope)} legacy procedures on {len(seeds)} seed sets...")
     legacy = (legacy_fn or legacy_from_mssql)(project, seeds, in_scope) if in_scope else {}
-    ws = Workspace(project, cfg.out_dir, legacy, seeds, max_attempts=cfg.max_attempts)
+    on_event = (lambda m: log(f"  {m}")) if cfg.verbose else None
+    ws = Workspace(project, cfg.out_dir, legacy, seeds, max_attempts=cfg.max_attempts,
+                   on_event=on_event)  # fmt: skip
     agent_dir = ws.work_dir / "agent"
     agent_dir.mkdir(parents=True, exist_ok=True)
 

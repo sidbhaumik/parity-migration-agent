@@ -1,0 +1,19 @@
+version: 2
+models:
+  - name: sales_by_region
+    columns:
+      - name: region
+        data_tests:
+          - unique
+      - name: order_count
+        data_tests:
+          - not_null
+      - name: customer_count
+        data_tests:
+          - not_null
+      - name: units_sold
+        data_tests:
+          - not_null
+      - name: gross_revenue
+        data_tests:
+          - not_null

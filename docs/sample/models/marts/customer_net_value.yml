@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: customer_net_value
+    columns:
+      - name: customer_id
+        data_tests:
+          - unique
+          - not_null
+      - name: order_count
+        data_tests:
+          - not_null
+      - name: gross_amount
+        data_tests:
+          - not_null
+      - name: refund_amount
+        data_tests:
+          - not_null
+      - name: net_amount
+        data_tests:
+          - not_null
+      - name: value_tier
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['GOLD', 'SILVER', 'BRONZE']

@@ -291,3 +291,24 @@ def test_handlers_return_errors_without_internals(tmp_path, project, legacy, see
     assert result["is_error"]
     assert "hunter2" not in result["content"][0]["text"]
     assert "RuntimeError" in result["content"][0]["text"]
+
+
+def test_progress_events_for_humans(tmp_path: Path, project, legacy, seeds) -> None:
+    events: list[str] = []
+    out = tmp_path / "out"
+    scaffold(out, project.input_tables)
+    ws = Workspace(project, out, legacy, seeds, max_attempts=3, on_event=events.append)
+    ws.begin(PROC03)
+    files = reference_files("order_size_bands")
+    rel = "marts/order_size_bands.sql"
+    for path, sql in files.items():
+        ws.write_model(path, sql)
+    ws.write_model(rel, files[rel].replace("substr('unknown', 1, 6)", "'unknown'"))
+    ws.run_verification()
+    ws.write_model(rel, files[rel])
+    ws.run_verification()
+    assert f"wrote {rel}" in events
+    attempts = [e for e in events if e.startswith("verification attempt")]
+    assert attempts[0].startswith("verification attempt 1: MISMATCH (data diff, first failing")
+    assert attempts[0].endswith(("row differs)", "rows differ)"))
+    assert attempts[1] == f"verification attempt 2: VERIFIED on {len(seeds)}/{len(seeds)} seed sets"

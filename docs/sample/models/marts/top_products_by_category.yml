@@ -1,0 +1,33 @@
+version: 2
+
+models:
+  - name: top_products_by_category
+    columns:
+      - name: product_id
+        data_tests:
+          - unique
+          - not_null
+      - name: product_name
+        data_tests:
+          - not_null
+      - name: units_sold
+        data_tests:
+          - not_null
+      - name: revenue
+        data_tests:
+          - not_null
+      - name: sales_rank
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3]
+      - name: sales_dense_rank
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3]
+      - name: row_num
+        data_tests:
+          - not_null

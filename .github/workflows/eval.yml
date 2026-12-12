@@ -1,0 +1,85 @@
+# Full eval with live agent runs. Manual only, because every run is billed to the
+# ANTHROPIC_API_KEY repository secret. Starts a throwaway SQL Server 2022 container with a
+# random password, runs the SQL Server tests, then evals/run_evals.py, and uploads the
+# reports and the eval log as an artifact. Nothing is committed back.
+name: Eval (live, billed)
+
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: Number of fresh migration runs
+        default: "1"
+        required: true
+      max_budget_usd:
+        description: Budget cap per run in USD
+        default: "5"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eval
+  cancel-in-progress: false
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      MSSQL_HOST: 127.0.0.1
+      MSSQL_PORT: "1433"
+      MSSQL_USER: sa
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the API key secret
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::error::Add an ANTHROPIC_API_KEY repository secret to run the eval."
+            exit 1
+          fi
+      - name: Start SQL Server with a random password
+        run: |
+          pw="P$(openssl rand -hex 16)!a"
+          echo "::add-mask::$pw"
+          echo "MSSQL_SA_PASSWORD=$pw" >> "$GITHUB_ENV"
+          docker run -d --name parity-mssql -e ACCEPT_EULA=Y -e MSSQL_PID=Developer \
+            -e MSSQL_SA_PASSWORD="$pw" -p 127.0.0.1:1433:1433 \
+            mcr.microsoft.com/mssql/server:2022-latest
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.11"
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Wait for SQL Server
+        run: |
+          for i in $(seq 1 60); do
+            if uv run python -c "from parity.verify.mssql import MssqlSettings, connect; connect(MssqlSettings.from_env()).close()" 2>/dev/null; then
+              echo "SQL Server is up"; exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::SQL Server did not start"; docker logs parity-mssql | tail -50; exit 1
+      - name: SQL Server tests
+        run: uv run pytest -q -m mssql
+      - name: Live eval runs
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          RUNS: ${{ inputs.runs }}  # via env, not interpolated into the script
+          BUDGET: ${{ inputs.max_budget_usd }}
+        run: uv run python evals/run_evals.py --runs "$RUNS" --max-budget-usd "$BUDGET"
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-${{ github.run_id }}
+          path: |
+            docs/EVAL_LOG.md
+            out/eval-*/migration.json
+            out/eval-*/migration_report.md
+            out/eval-*/score.json
+            out/eval-*/models/
+          if-no-files-found: warn

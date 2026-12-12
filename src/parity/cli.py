@@ -55,6 +55,12 @@ def migrate(
         list[str] | None,
         typer.Option(help="Migrate only these procedures (name or file prefix such as 01)."),
     ] = None,
+    verbose: Annotated[
+        bool,
+        typer.Option(
+            "--verbose", "-v", help="Show each model write, dbt build and verification attempt."
+        ),
+    ] = False,
 ) -> None:
     """Migrate every procedure in LEGACY_DIR and verify each against SQL Server."""
     from parity.migrate import MigrateConfig
@@ -78,6 +84,7 @@ def migrate(
         effort=effort,  # type: ignore[arg-type]
         max_turns=max_turns,
         only=tuple(only or ()),
+        verbose=verbose,
     )
     try:
         report = asyncio.run(run_migrate(cfg, log=lambda m: typer.echo(m, err=True)))

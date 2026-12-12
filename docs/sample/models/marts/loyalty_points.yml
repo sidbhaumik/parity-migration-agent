@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: loyalty_points
+    columns:
+      - name: customer_id
+        data_tests:
+          - unique
+          - not_null
+      - name: order_count
+        data_tests:
+          - not_null
+      - name: total_spend
+        data_tests:
+          - not_null
+      - name: avg_order_amount
+        data_tests:
+          - not_null
+      - name: points
+        data_tests:
+          - not_null
+      - name: tier
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['PLATINUM', 'GOLD', 'SILVER', 'NONE']
