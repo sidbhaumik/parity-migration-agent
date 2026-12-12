@@ -151,12 +151,12 @@ def test_types() -> None:
 
 
 def test_settings_validate() -> None:
-    DatabricksSettings("p", "c0eeb8f52e821932", "workspace")
+    DatabricksSettings("p", "0123456789abcdef", "workspace")
     for bad in [
-        ("", "c0eeb8f52e821932", "w"),
+        ("", "0123456789abcdef", "w"),
         ("p", "x; drop", "w"),
-        ("p", "c0eeb8f52e821932", "w.x"),
-        ("p", "c0eeb8f52e821932", "`w`"),
+        ("p", "0123456789abcdef", "w.x"),
+        ("p", "0123456789abcdef", "`w`"),
     ]:
         with pytest.raises(ValueError):
             DatabricksSettings(*bad)
@@ -250,7 +250,7 @@ def test_verify_drops_schemas_even_when_dbt_fails(tmp_path: Path, project) -> No
         assert os.environ.get("PARITY_DBX_TOKEN") == TOKEN  # only while dbt runs
         raise RuntimeError(f"dbt exploded near {TOKEN}")
 
-    settings = DatabricksSettings("p", "c0eeb8f52e821932", "workspace")
+    settings = DatabricksSettings("p", "0123456789abcdef", "workspace")
     with pytest.raises(RuntimeError):
         verify_on_databricks(
             run_dir,
@@ -268,7 +268,7 @@ def test_verify_drops_schemas_even_when_dbt_fails(tmp_path: Path, project) -> No
     ported = run_dir / ".parity" / "databricks" / "project"
     assert not (ported / "models/marts/loyalty_points.sql").exists()
     text = "".join(p.read_text() for p in ported.rglob("*") if p.is_file())
-    assert TOKEN not in text and "c0eeb8f52e821932" not in text
+    assert TOKEN not in text and "0123456789abcdef" not in text
 
 
 def test_not_portable_procedures_are_reported(tmp_path: Path, project) -> None:
@@ -284,7 +284,7 @@ def test_not_portable_procedures_are_reported(tmp_path: Path, project) -> None:
         if not proc["migration"]["procedure"].endswith("loyalty_points"):
             proc["migration"]["status"] = "MISMATCH"
     (run_dir / "migration.json").write_text(json.dumps(report))
-    settings = DatabricksSettings("p", "c0eeb8f52e821932", "workspace")
+    settings = DatabricksSettings("p", "0123456789abcdef", "workspace")
     r = verify_on_databricks(
         run_dir,
         LEGACY_DIR,

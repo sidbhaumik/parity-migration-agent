@@ -200,3 +200,7 @@ routing, `uv run parity render out/run1/migration.json` to rebuild the Markdown 
 CI runs ruff and the tests without SQL Server on every push. A manual workflow
 (`.github/workflows/eval.yml`) runs the full eval with a throwaway SQL Server container; it
 needs an `ANTHROPIC_API_KEY` secret and is billed.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
