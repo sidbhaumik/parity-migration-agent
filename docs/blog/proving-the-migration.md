@@ -117,6 +117,28 @@ VERIFIED escalates once, to a fresh high-effort session with a hand-over summary
 was tried. In the eval runs nothing needed escalation, and the whole fixture set cost a bit
 over a dollar.
 
+## Running the same proof on Databricks
+
+The same models also verified on Databricks: 6 of 6 portable models matched SQL Server on all
+19 seed sets. DuckDB is a convenient local target, but most teams moving to dbt land on a
+warehouse, so Parity has a second, verify-only step. `parity verify-target databricks` takes
+a finished run's models, translates them from DuckDB SQL with sqlglot, builds them with
+dbt-databricks and diffs the results against SQL Server.
+
+No model is involved in this step. A model that doesn't translate cleanly is reported, not
+rewritten. Procedure 07 uses DuckDB's `hugeint` for exact cents, which has no Databricks
+type, so it's marked NOT_PORTABLE. The `ß` fix from earlier verified on Databricks unchanged.
+
+| Run | Seed sets | Verified | Not portable | Wall time |
+|---|---|---|---|---|
+| Quick check | 3 | 6/6 | 1 (07) | 186 s |
+| Full | 19 | 6/6 | 1 (07) | 535 s |
+
+Both runs used eval run 1's models on a 2X-Small serverless warehouse, roughly 25 minutes of
+warehouse time including auto-stop. The step is fenced in like the agent: it uses only a CLI
+profile you name, runs only translated SQL that passes a guard, and works in `parity_*`
+scratch schemas it creates and drops in the same run. No scratch schemas were left behind.
+
 ## What VERIFIED doesn't mean
 
 It doesn't mean the code is equivalent on all possible data. It means the outputs matched on
@@ -131,5 +153,6 @@ starting point for a human decision.
 
 ---
 
-*Parity is built with sqlglot, dbt Core with DuckDB, SQL Server 2022 in Docker, and the
-Claude Agent SDK. The threat model, eval log and a sample report are in the repository.*
+*Parity is built with sqlglot, dbt Core with DuckDB, SQL Server 2022 in Docker,
+dbt-databricks and the Claude Agent SDK. The threat model, eval log and a sample report are
+in the [repository](https://github.com/sidbhaumik/parity-migration-agent).*
