@@ -44,20 +44,35 @@ wrote, is in [docs/sample/](docs/sample/).
 
 ## How it works
 
+```mermaid
+flowchart LR
+    SRC[/"Legacy T-SQL<br/>procedures"/]
+    AN["<b>Analyze</b><br/>parse · lineage<br/>construct flags"]
+    AG["<b>Migrate</b><br/>Claude agent<br/>writes dbt models"]
+
+    subgraph VER["Verify on 19 seed sets"]
+        direction TB
+        MS[("SQL Server<br/>legacy procedure")]
+        DD[("DuckDB<br/>dbt models")]
+    end
+
+    DIFF["<b>Diff</b><br/>row by row"]
+    OUT(["<b>VERIFIED</b><br/>MISMATCH<br/>NEEDS_HUMAN"])
+
+    SRC --> AN --> AG --> VER --> DIFF --> OUT
+    DIFF -. "mismatch: diff<br/>back to agent" .-> AG
+
+    classDef code fill:#eef4ff,stroke:#4a6fa5,color:#1b2a41
+    classDef llm fill:#fff4e5,stroke:#c77d1a,color:#3d2a0f
+    classDef result fill:#e9f7ef,stroke:#2e8b57,color:#173d29
+    class SRC,AN,MS,DD,DIFF code
+    class AG llm
+    class OUT result
+    style VER fill:#f6f8fa,stroke:#d0d7de,color:#24292f
 ```
-legacy .sql ──► analyze (sqlglot, no LLM): lineage, constructs, suspicious comments
-                 │
-                 ▼
-         Claude agent with 9 tools: read, analyze, transpile, write_model, dbt_build,
-         run_verification, finish. No shell, no file access, no network.
-                 │ writes dbt models under out/models/ only
-                 ▼
-verify (no LLM): legacy procedure on SQL Server  vs  dbt models on DuckDB,
-                 19 seed sets, row-by-row diff  ──►  VERIFIED / MISMATCH / NEEDS_HUMAN
-                 │
-                 ▼
-report: migration_report.md + migration.json (diffs, attempts, cost, agent notes)
-```
+
+<sub>Blue steps are plain code; orange is the model. The verifier computes the status from the
+diffs, and the agent has no tool that sets it.</sub>
 
 - **Deterministic first, LLM second.** Parsing, lineage, construct detection, transpilation,
   execution and diffing are plain code. The model plans the decomposition, rewrites what
