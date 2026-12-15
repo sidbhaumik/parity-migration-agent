@@ -139,12 +139,70 @@ warehouse time including auto-stop. The step is fenced in like the agent: it use
 profile you name, runs only translated SQL that passes a guard, and works in `parity_*`
 scratch schemas it creates and drops in the same run. No scratch schemas were left behind.
 
+## Real code, and a tie nobody planted
+
+The procedures so far were mine, and they're synthetic. So I pointed Parity at seven ETL
+procedures from Microsoft's WideWorldImporters data warehouse sample (MIT licensed). They
+load slowly changing dimensions and fact tables, take parameters, stamp rows with
+`SYSDATETIME()` and draw keys from sequences. Running them took some harness work: names
+with spaces, tables that start the run with rows in them, parameters passed to both sides,
+and declared comparison rules for clock columns and generated keys. Every declaration is
+printed in the report.
+
+The run cost $7.27. The lineage procedure and the three dimension loads verified on the
+first attempt. The three fact loads didn't, after 14 failed attempts across two effort
+levels. Every one of those failures first showed up on the same two seed sets: `duplicates`
+and `boundary_dates`.
+
+The cause was in the legacy code. Each fact load looks up the dimension key that was valid
+when the row changed:
+
+```sql
+SELECT TOP(1) c.[City Key]
+FROM Dimension.City AS c
+WHERE c.[WWI City ID] = s.[WWI City ID]
+  AND s.[Last Modified When] > c.[Valid From]
+  AND s.[Last Modified When] <= c.[Valid To]
+ORDER BY c.[Valid From]
+```
+
+The `ORDER BY` has no tie-breaker. When two versions of a dimension row share a start time,
+SQL Server may return either one, and which one depends on the query plan, not the data. The
+`duplicates` set produced exactly that: 57 to 95 tied lookups per set in the Sale load,
+against none in `typical`. No dbt model can match an arbitrary choice reliably.
+
+The agent worked this out without being told. Its notes for all three procedures name the
+non-unique `ORDER BY`, list the tie rules it tried (lowest key, highest key, a mix), and give
+a case where SQL Server broke the same tied pair two different ways for different rows.
+Customer keys 710 and 727 went to 727 for one row and 710 for three others. Then it
+recommended adding a tie-breaker to the legacy query and left the procedure at MISMATCH. It
+didn't pick whichever rule passed the most seed sets and call that done. That's the behaviour
+I built Parity to get, and it came from a status the agent can't set, not from a better
+prompt.
+
+MISMATCH was the right answer, but the test data was also wrong. Real dimensions never hold
+two versions of a row with the same start time: WWI's own loads close one version before
+opening the next. My seed generator broke that rule. So the fixture now declares it, and the
+seeds keep each business key and start time unique. The analyzer also flags every
+`TOP ... ORDER BY`, so the next reviewer sees the risk before any model runs.
+
+With tie-free seeds, the models the agent had already written verify 7 of 7 against SQL
+Server. That holds on the run's 18 seed sets and on 27 fresh ones, with no model calls. The
+checks didn't get weaker: a version of the Sale model that picks the latest dimension version
+instead of the earliest fails on all 16 non-empty seed sets.
+
+The lesson I'd keep: when legacy behaviour isn't determined by the data, don't loosen the
+comparison until it passes. Find the rule real data follows, write it down where the report
+shows it, and keep the comparison exact.
+
 ## What VERIFIED doesn't mean
 
 It doesn't mean the code is equivalent on all possible data. It means the outputs matched on
 every seed set Parity ran, and the report lists them. Edge-case generation and fresh-seed
-evals make a lucky pass unlikely. They don't make it impossible. The fixtures are synthetic
-and small; real legacy estates are messier, and dynamic SQL still goes to a human.
+evals make a lucky pass unlikely. They don't make it impossible. Real code is harder still:
+when I sorted all 135 procedures of the WideWorldImporters OLTP sample, 44% were in scope.
+The rest used random values, called other procedures, built SQL at run time or returned rows
+instead of writing tables, and those go to a human.
 
 But the shift matters. Instead of "the AI wrote this, please review it," the reviewer gets
 "this matched the legacy output on 19 datasets, here are the diffs, and here's the one
