@@ -312,7 +312,7 @@ def test_top_with_order_by_is_flagged_but_does_not_change_routing(wwi: LegacyPro
     sale = next(a for a in wwi.analyses if a.name == "Integration.MigrateStagedSaleData")
     assert [c.line for c in sale.constructs if c.kind == "top_order_by"] == [10, 19, 25, 31, 37, 43]
     city = next(a for a in wwi.analyses if a.name == "Integration.MigrateStagedCityData")
-    assert {c.kind for c in city.constructs} == {"top_order_by"}
+    assert {c.kind for c in city.constructs} == {"top_order_by", "clock"}
     assert start_tier(city, DEFAULT_TIERS) == 0  # advisory only
     plain = "CREATE PROCEDURE p AS BEGIN SELECT TOP 5 a FROM t; SELECT b FROM u ORDER BY b; END"
-    assert not analyze_sql(plain, "p.sql").constructs
+    assert {c.kind for c in analyze_sql(plain, "p.sql").constructs} == {"result_set"}

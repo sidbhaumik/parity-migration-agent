@@ -237,7 +237,10 @@ def _tables_from_ast(ast: exp.Expression, acc: _Tables) -> None:
         elif isinstance(node, exp.TruncateTable):
             targets = [_target_table(e) for e in node.expressions]
         elif isinstance(node, exp.Update | exp.Merge | exp.Delete):
-            t = _target_table(node.this)
+            target_node = node.this
+            if isinstance(node, exp.Delete) and not target_node and node.args.get("tables"):
+                target_node = node.args["tables"][0]  # `DELETE schema.table WHERE ...`, no FROM
+            t = _target_table(target_node)
             if t is not None and _is_alias_ref(t, aliases):
                 # Resolve against the statement's own FROM: a CTE may reuse the alias.
                 source = node.args.get("from") or node.args.get("from_")
@@ -339,6 +342,20 @@ def _token_constructs(tokens: Sequence[Token], lines: LineIndex, path: str) -> s
             add("dynamic_sql", i)
         elif wd == "DECLARE" and tt(i + 1) == TokenType.PARAMETER and w(i + 3) == "TABLE":
             add("table_variable", i)
+        elif wd in {"EXEC", "EXECUTE"} and w(i + 1) != "AS" and _calls_procedure(tokens, i):
+            add("calls_procedure", i)
+        elif wd == "OUTPUT" and w(i + 1) in {"INSERTED", "DELETED"} and _returns_output(tokens, i):
+            add("result_set", i)  # OUTPUT inserted.x with no INTO returns rows to the caller
+        elif wd == "READONLY":
+            add("table_parameter", i)
+        elif wd in _RANDOM and tt(i + 1) == TokenType.L_PAREN:
+            add("random", i)
+        elif wd in _CLOCK:
+            add("clock", i)
+        elif wd in _ENVIRONMENT:
+            add("environment", i)
+        elif wd in _JSON or (wd == "JSON" and w(i - 1) == "FOR"):
+            add("json", i)
         elif wd == "TOP" and _orders_later(tokens, i):
             add("top_order_by", i)
         elif tt(i) == TokenType.HASH and tt(i - 1) != TokenType.HASH:
@@ -346,6 +363,26 @@ def _token_constructs(tokens: Sequence[Token], lines: LineIndex, path: str) -> s
             if creates or (wd_prev == "TABLE" and w(i - 2) == "CREATE"):
                 add("temp_table", i)
     return found
+
+
+_RANDOM = frozenset({"RAND", "NEWID", "NEWSEQUENTIALID", "CRYPT_GEN_RANDOM"})
+_CLOCK = frozenset({
+    "GETDATE", "GETUTCDATE", "SYSDATETIME", "SYSUTCDATETIME", "SYSDATETIMEOFFSET",
+    "CURRENT_TIMESTAMP",
+})  # fmt: skip
+# Values that depend on who runs the procedure and how, not on the data.
+_ENVIRONMENT = frozenset({
+    "SESSION_CONTEXT", "SUSER_SNAME", "SUSER_NAME", "SUSER_ID", "ORIGINAL_LOGIN", "USER_NAME",
+    "USER_ID", "CURRENT_USER", "SYSTEM_USER", "SESSION_USER", "IS_ROLEMEMBER", "IS_MEMBER",
+    "HOST_NAME", "APP_NAME", "CONTEXT_INFO",
+})  # fmt: skip
+_JSON = frozenset({"OPENJSON", "JSON_VALUE", "JSON_QUERY", "JSON_MODIFY", "ISJSON"})
+_DDL_OBJECTS = frozenset({
+    "TABLE", "VIEW", "INDEX", "PROCEDURE", "PROC", "FUNCTION", "TRIGGER", "SCHEMA", "ROLE",
+    "USER", "LOGIN", "SEQUENCE", "TYPE", "SYNONYM", "DATABASE", "STATISTICS", "PARTITION",
+    "FULLTEXT", "SECURITY", "COLUMNSTORE", "CLUSTERED", "NONCLUSTERED", "UNIQUE", "AUDIT",
+    "SERVER",
+})  # fmt: skip
 
 
 _QUERY_ENDS = frozenset(
@@ -383,7 +420,85 @@ def _statement_constructs(statements: Sequence[Statement], path: str) -> set[Con
     stack = list(statements)
     while stack:
         s = stack.pop()
-        if kind := _STATEMENT_CONSTRUCTS.get(s.kind):
+        kind = _STATEMENT_CONSTRUCTS.get(s.kind) or _statement_kind(s)
+        if kind:
             found.add(Construct(kind=kind, path=path, line=s.start_line))
         stack.extend(s.children)
     return found
+
+
+def _statement_kind(s: Statement) -> str | None:
+    """Constructs read from one statement's own tokens: DDL and permissions, calls to other
+    procedures, and SELECTs that return rows to the caller."""
+    toks = [t for t in tokenize(s.sql) if t.token_type != TokenType.SEMICOLON]
+    words = [word(t) for t in toks]
+    if not words:
+        return None
+    if words[0] in {"GRANT", "DENY", "REVOKE"}:
+        return "ddl"
+    if s.kind in {"create", "alter", "drop"}:
+        objects = [w for w in words[1:4] if w]
+        temp = any(t.token_type == TokenType.HASH for t in toks[1:5])
+        return None if temp or not set(objects) & _DDL_OBJECTS else "ddl"
+    if s.kind == "select" and not _assigns_variables(toks):
+        return "result_set"
+    return None
+
+
+def _calls_procedure(tokens: Sequence[Token], i: int) -> bool:
+    """EXEC [@rc =] schema.proc ...: a call to another procedure. EXEC (...) and
+    EXEC sp_executesql are dynamic SQL; EXEC @name picks the procedure at run time."""
+    j = _after_assignment(tokens, i + 1)
+    if j >= len(tokens):
+        return False
+    kind = tokens[j].token_type
+    return kind not in {TokenType.L_PAREN, TokenType.PARAMETER} and word(tokens[j]) != (
+        "SP_EXECUTESQL"
+    )
+
+
+def _returns_output(tokens: Sequence[Token], i: int) -> bool:
+    """True unless the OUTPUT clause at i is followed by INTO before the statement goes on."""
+    for k in range(i + 1, len(tokens)):
+        wd = word(tokens[k])
+        if wd == "INTO":
+            return False
+        if wd in {"SELECT", "VALUES", "WHERE", "FROM", "DEFAULT"} or (
+            tokens[k].token_type == TokenType.SEMICOLON
+        ):
+            return True
+    return True
+
+
+def _assigns_variables(toks: Sequence[Token]) -> bool:
+    """SELECT @x = ... sets variables; any other top-level SELECT returns rows."""
+    depth = 0
+    for k, tok in enumerate(toks):
+        if tok.token_type == TokenType.L_PAREN:
+            depth += 1
+        elif tok.token_type == TokenType.R_PAREN:
+            depth -= 1
+        elif depth == 0 and word(tok) == "SELECT":
+            j = k + 1
+            while j < len(toks) and word(toks[j]) in {"DISTINCT", "ALL"}:
+                j += 1
+            if j < len(toks) and word(toks[j]) == "TOP":
+                j += 1
+                if j < len(toks) and toks[j].token_type == TokenType.L_PAREN:
+                    while j < len(toks) and toks[j].token_type != TokenType.R_PAREN:
+                        j += 1
+                j += 1
+            return _after_assignment(toks, j) != j
+    return False
+
+
+def _after_assignment(toks: Sequence[Token], j: int) -> int:
+    """The index after `@name =` starting at j, or j when there is none. The tokenizer gives
+    `@` and the name as two tokens."""
+    if (
+        j + 2 < len(toks)
+        and toks[j].token_type == TokenType.PARAMETER
+        and toks[j + 2].token_type == TokenType.EQ
+    ):
+        return j + 3
+    return j

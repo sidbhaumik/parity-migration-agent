@@ -40,7 +40,8 @@ DEFAULT_TIERS: tuple[Tier, ...] = (
 
 
 # Constructs reported for the reader that do not make a procedure harder to migrate.
-ADVISORY = frozenset({"top_order_by"})
+# A clock is handled by declared comparison rules; an extra result set is not compared.
+ADVISORY = frozenset({"top_order_by", "clock", "result_set"})
 
 
 def start_tier(analysis: ProcedureAnalysis, tiers: tuple[Tier, ...]) -> int:

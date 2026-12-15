@@ -70,6 +70,27 @@ that picks the wrong dimension version is still caught. Details in
 [docs/EVAL_LOG.md](docs/EVAL_LOG.md#wwi-benchmark), full report in
 [docs/sample/wwi/](docs/sample/wwi/migration_report.md).
 
+### A larger estate: triage of 135 procedures
+
+Before migrating anything, `parity triage` sorts a folder of procedures by Parity's scope
+rules, with no model calls and no database. On all 135 procedures of the WideWorldImporters
+OLTP sample ([fixtures/wwi_oltp/](fixtures/wwi_oltp/README.md)):
+
+| Verdict | Procedures |
+|---|---|
+| in scope | 59 (44%) |
+| random values (`RAND`, `NEWID`) | 25 |
+| returns rows, writes no tables | 20 |
+| calls another procedure | 17 |
+| dynamic SQL | 13 |
+| writes and returns nothing | 1 |
+
+Most of the in-scope procedures are small JSON-driven CRUD procedures. The real
+change-extraction logic sits in the 20 that return rows instead of writing tables, which
+Parity can't compare yet. Running the analyzer on this code found three parser bugs, now
+fixed. One was `WITH EXECUTE AS OWNER` hiding the first statement of a procedure. None of
+these 135 has been migrated yet.
+
 ## How it works
 
 ```mermaid
@@ -215,7 +236,8 @@ uv run python evals/score.py out/run1/migration.json
 ```
 
 Other options: `--only 01 --only 07` for a subset, `--routing fixed --effort high` to skip
-routing, `uv run parity render out/run1/migration.json` to rebuild the Markdown report.
+routing, `uv run parity render out/run1/migration.json` to rebuild the Markdown report. `uv run parity triage fixtures/wwi_oltp` sorts procedures into in scope and out of scope
+without a model or a database.
 
 ## Limits
 
@@ -231,6 +253,11 @@ routing, `uv run parity render out/run1/migration.json` to rebuild the Markdown 
   are not compared, clock columns checked only for presence, and seed rows and parameters
   the procedures need to run. Every declaration is printed in the report, but a wrong one
   can hide a real difference.
+- Procedures that return rows to the caller instead of writing tables are out of scope
+  today. In the 135-procedure triage that's 15% of procedures, including all of the change
+  extraction. Calls to other procedures, random values, DDL and dynamic SQL are out of scope
+  by design. The scope rules are syntactic, so randomness hidden in a function or view is
+  missed.
 - Legacy behaviour that is not determined by the data, such as `TOP (1)` with ties, can't be
   verified. The analyzer flags every `TOP ... ORDER BY` (it can't tell whether the ORDER BY is
   unique). The WWI fixture declares the rule that keeps its data tie-free, so those
@@ -247,6 +274,7 @@ routing, `uv run parity render out/run1/migration.json` to rebuild the Markdown 
 | `src/parity/report/` | Markdown and JSON reports |
 | `fixtures/legacy/` | 8 synthetic procedures of rising difficulty, schema, seeds |
 | `fixtures/wwi/` | 7 real procedures from Microsoft's WideWorldImporters sample (MIT), adapted |
+| `fixtures/wwi_oltp/` | 135 real procedures from the WideWorldImporters OLTP sample (MIT), triaged only |
 | `evals/` | reference models (never shown to the agent), scorer, multi-run driver |
 | `docs/` | [spec](docs/SPEC.md), [build plan](docs/BUILD_PLAN.md), [threat model](docs/THREAT_MODEL.md), [eval log](docs/EVAL_LOG.md), [sample report](docs/sample/) |
 

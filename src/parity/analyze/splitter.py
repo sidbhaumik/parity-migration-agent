@@ -204,17 +204,21 @@ def _header_after(tokens: Sequence[Token], i: int) -> ProcedureHeader:
             break
     params: list[str] = []
     depth = 0
+    # Parameters may be wrapped in one pair of parentheses: `p(@a int, @b decimal(9, 2))`.
+    param_depth = 1 if i < n and tokens[i].token_type == TokenType.L_PAREN else 0
     while i < n:
         tok = tokens[i]
         if tok.token_type == TokenType.L_PAREN:
             depth += 1
         elif tok.token_type == TokenType.R_PAREN:
             depth = max(0, depth - 1)
+        elif depth == 0 and word(tok) == "AS" and word(tokens[i - 1]) in {"EXECUTE", "EXEC"}:
+            pass  # WITH EXECUTE AS OWNER | CALLER | SELF | 'user': an option, not the body
         elif depth == 0 and word(tok) == "AS":
             i += 1
             break
         elif (
-            depth == 0
+            depth <= param_depth
             and tok.token_type == TokenType.PARAMETER
             and i + 1 < n
             and is_name(tokens[i + 1])

@@ -49,6 +49,18 @@ from parity.verify.verifier import (
 OUT_OF_SCOPE = {
     "dynamic_sql": "builds and executes SQL from strings at run time; the statements it can "
     "produce cannot be analysed or verified statically",
+    "random": "uses random values (RAND, NEWID, ...), so its output differs on every run and "
+    "cannot be compared row by row",
+    "ddl": "creates, changes or drops database objects or permissions; that is deployment "
+    "work, not data that a dbt model produces",
+    "calls_procedure": "calls another procedure, whose effects belong to its output; Parity "
+    "migrates one procedure at a time",
+    "environment": "depends on who runs it (login, user, session context), not only on the data",
+}
+NO_TABLE_OUTPUT = {
+    "result_set": "returns its result as rows to the caller and writes no tables; Parity "
+    "compares only tables a procedure writes",
+    "none": "writes no tables and returns no rows, so there is nothing to compare",
 }
 
 SessionRunner = Callable[
@@ -86,9 +98,15 @@ class MigrateConfig:
 
 
 def out_of_scope_reason(analysis: ProcedureAnalysis) -> str | None:
+    """Why Parity will not migrate this procedure, decided without a model; None if in scope."""
     for c in analysis.constructs:
         if c.kind in OUT_OF_SCOPE:
             return f"{c.kind} at {c.location}: {OUT_OF_SCOPE[c.kind]}"
+    if not analysis.outputs:
+        rows = next((c for c in analysis.constructs if c.kind == "result_set"), None)
+        if rows:
+            return f"result_set at {rows.location}: {NO_TABLE_OUTPUT['result_set']}"
+        return f"no_outputs: {NO_TABLE_OUTPUT['none']}"
     return None
 
 

@@ -129,6 +129,28 @@ def render(
     typer.echo(str(target))
 
 
+@app.command()
+def triage(
+    legacy_dir: Annotated[Path, typer.Argument(help="Folder with procedures/*.sql.")],
+    out: Annotated[
+        Path | None, typer.Option("--out", help="Write the Markdown table to this file.")
+    ] = None,
+) -> None:
+    """Sort procedures into in scope and out of scope. No model calls, no database."""
+    from parity.analyze import analyze_directory
+    from parity.triage import render, summary
+    from parity.triage import triage as run_triage
+
+    if not (legacy_dir / "procedures").is_dir():
+        raise typer.BadParameter(f"{legacy_dir}/procedures does not exist")
+    rows = run_triage(analyze_directory(legacy_dir))
+    for verdict, n in summary(rows).most_common():
+        typer.echo(f"{n:4}  {verdict}")
+    if out is not None:
+        out.write_text(render(rows, legacy_dir.name))
+        typer.echo(str(out))
+
+
 @app.command("verify-target")
 def verify_target(
     target: Annotated[str, typer.Argument(help="Target engine. Only 'databricks' for now.")],
