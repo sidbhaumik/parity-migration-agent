@@ -20,6 +20,8 @@ dependencies = [
 [project.optional-dependencies]
 # Verify finished migrations on Databricks: uv sync --extra databricks
 databricks = ["dbt-databricks"]
+# Serve triage and verify to other agents: uv sync --extra mcp
+mcp = ["mcp>=1.2"]
 
 [project.scripts]
 parity = "parity.cli:app"

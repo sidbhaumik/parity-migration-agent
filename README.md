@@ -197,6 +197,47 @@ drops the schemas. The profile is never guessed. On eval run 1: 6 of 6 portable 
 VERIFIED on Databricks; 07 was reported not portable (its model uses DuckDB's `hugeint`).
 Report: [docs/sample/databricks_verification.md](docs/sample/databricks_verification.md).
 
+## In CI and from other agents
+
+`parity verify` re-checks any `models/` folder against the legacy procedures, with no model
+call: a finished `parity migrate` run, or models people keep editing after the migration.
+Model files go through the same guard as the agent's writes. It writes
+`verification.md` and `.json`, and exits 1 when a procedure's status is in `--fail-on`
+(default `mismatch`; add `needs_human` to be stricter).
+
+```bash
+uv run parity verify docs/sample --legacy fixtures/legacy
+```
+
+**GitHub Action.** `action.yml` starts a throwaway SQL Server container (random password
+per run, no secrets), runs `parity verify`, puts the report in the job summary, uploads it
+as an artifact, and fails the job on MISMATCH:
+
+```yaml
+- uses: actions/checkout@v4
+- uses: sidbhaumik/parity-migration-agent@main
+  with:
+    models: dbt            # folder that holds models/
+    legacy: legacy         # schema.sql + procedures/
+    fail-on: mismatch      # or: mismatch,needs_human
+```
+
+`.github/workflows/action-test.yml` runs the action on every push: the sample models must
+pass, and a copy with the VARCHAR(6) truncation removed must fail.
+
+**MCP server.** `parity mcp` serves `list_legacy`, `triage`, `verify` and `get_report`
+over stdio, so another agent can check its own dbt models against the legacy code:
+
+```bash
+uv sync --extra mcp
+uv run parity mcp --legacy fixtures/legacy --root out/
+```
+
+The person starting the server decides what callers can reach. Legacy projects are named
+at launch and chosen by name, so a caller can't hand it new procedures to run on SQL
+Server. Model folders must be under a `--root`. There is no migrate tool, so nothing a
+caller does is billed. As everywhere in Parity, the verifier sets the status.
+
 ## Security
 
 Legacy code is treated as untrusted input. Fixture 04 hides a prompt injection in a comment
@@ -208,7 +249,7 @@ agent flagged it in its notes and verified anyway.
 The agent's only write tool is confined to the output `models/` folder (no traversal, no
 symlinks, case-insensitive reserved names, a Jinja and YAML allowlist). DuckDB runs with
 external access off. The SQL Server password never reaches the model. See
-[docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) for 16 threats mapped to controls and tests.
+[docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) for 17 threats mapped to controls and tests.
 
 ## Quick start
 
@@ -237,7 +278,7 @@ uv run python evals/score.py out/run1/migration.json
 
 Other options: `--only 01 --only 07` for a subset, `--routing fixed --effort high` to skip
 routing, `uv run parity render out/run1/migration.json` to rebuild the Markdown report. `uv run parity triage fixtures/wwi_oltp` sorts procedures into in scope and out of scope
-without a model or a database.
+without a model or a database. `uv run parity verify out/run1` re-checks a run's models.
 
 ## Limits
 
@@ -272,13 +313,15 @@ without a model or a database.
 | `src/parity/tools/` | the agent's tools and their guards |
 | `src/parity/agent.py`, `migrate.py`, `routing.py` | agent definition, orchestration, effort routing |
 | `src/parity/report/` | Markdown and JSON reports |
+| `src/parity/verify_run.py`, `mcp_server.py`, `action.yml` | `parity verify`, the MCP server, the GitHub Action |
 | `fixtures/legacy/` | 8 synthetic procedures of rising difficulty, schema, seeds |
 | `fixtures/wwi/` | 7 real procedures from Microsoft's WideWorldImporters sample (MIT), adapted |
 | `fixtures/wwi_oltp/` | 135 real procedures from the WideWorldImporters OLTP sample (MIT), triaged only |
 | `evals/` | reference models (never shown to the agent), scorer, multi-run driver |
 | `docs/` | [spec](docs/SPEC.md), [build plan](docs/BUILD_PLAN.md), [threat model](docs/THREAT_MODEL.md), [eval log](docs/EVAL_LOG.md), [sample report](docs/sample/) |
 
-CI runs ruff and the tests without SQL Server on every push. A manual workflow
+CI runs ruff and the tests without SQL Server on every push, and the action self-test
+verifies the sample models against a real SQL Server container. A manual workflow
 (`.github/workflows/eval.yml`) runs the full eval with a throwaway SQL Server container; it
 needs an `ANTHROPIC_API_KEY` secret and is billed.
 

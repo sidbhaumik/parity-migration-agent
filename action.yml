@@ -1,0 +1,137 @@
+# Parity verify: fail CI when dbt models no longer reproduce the legacy stored procedures.
+#
+# Starts a throwaway SQL Server 2022 container (random SA password per run, no secrets
+# needed), runs `parity verify` on the models folder, writes the report to the job summary,
+# uploads it as an artifact, and fails the step when a procedure's status is in fail-on.
+# Linux runners only (needs Docker). No model calls, nothing billed.
+name: Parity verify
+description: Prove dbt models reproduce legacy T-SQL stored procedures, by data diff.
+branding:
+  icon: check-circle
+  color: green
+
+inputs:
+  models:
+    description: Folder that holds models/ (a parity migrate run, or your own dbt models).
+    required: true
+  legacy:
+    description: Legacy folder with schema.sql and procedures/ (optional parity.toml).
+    required: true
+  fail-on:
+    description: "Statuses that fail the step, comma list: mismatch, needs_human."
+    default: mismatch
+  seeds:
+    description: Seed numbers for the generated seed sets.
+    default: "0,1"
+  only:
+    description: Space-separated procedures to verify (name or file prefix). Default all.
+    default: ""
+  upload-report:
+    description: Upload verification.md and .json as an artifact.
+    default: "true"
+  artifact-name:
+    description: Name of the report artifact.
+    default: parity-verification
+
+outputs:
+  verified:
+    description: Procedures VERIFIED.
+    value: ${{ steps.verify.outputs.verified }}
+  mismatch:
+    description: Procedures MISMATCH.
+    value: ${{ steps.verify.outputs.mismatch }}
+  needs-human:
+    description: Procedures NEEDS_HUMAN.
+    value: ${{ steps.verify.outputs.needs_human }}
+  report:
+    description: Folder with verification.md and verification.json.
+    value: ${{ steps.verify.outputs.report }}
+
+runs:
+  using: composite
+  steps:
+    - name: Start SQL Server
+      shell: bash
+      run: |
+        pw="Pa1!$(openssl rand -hex 16)"
+        echo "::add-mask::$pw"
+        echo "MSSQL_SA_PASSWORD=$pw" >> "$GITHUB_ENV"
+        docker run -d --name parity-mssql-ci -e ACCEPT_EULA=Y -e MSSQL_PID=Developer \
+          -e MSSQL_SA_PASSWORD="$pw" -p 127.0.0.1:1433:1433 \
+          mcr.microsoft.com/mssql/server:2022-latest >/dev/null
+
+    - uses: astral-sh/setup-uv@v6
+      with:
+        python-version: "3.11"
+
+    - name: Install Parity
+      shell: bash
+      run: uv sync --locked --no-dev --project "$GITHUB_ACTION_PATH"
+
+    - name: Wait for SQL Server
+      shell: bash
+      run: |
+        for i in $(seq 1 60); do
+          if docker exec parity-mssql-ci /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa \
+               -P "$MSSQL_SA_PASSWORD" -C -Q "SELECT 1" -b -o /dev/null 2>/dev/null; then
+            exit 0
+          fi
+          sleep 2
+        done
+        echo "SQL Server did not start"; docker logs parity-mssql-ci | tail -20; exit 1
+
+    - name: Verify
+      id: verify
+      shell: bash
+      env:
+        MODELS: ${{ inputs.models }}
+        LEGACY: ${{ inputs.legacy }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        SEEDS: ${{ inputs.seeds }}
+        ONLY: ${{ inputs.only }}
+      run: |
+        report="$RUNNER_TEMP/parity-report"
+        only_args=()
+        for p in $ONLY; do only_args+=(--only "$p"); done
+        set +e
+        uv run --no-sync --project "$GITHUB_ACTION_PATH" parity verify "$MODELS" \
+          --legacy "$LEGACY" --fail-on "$FAIL_ON" --seeds "$SEEDS" --out "$report" \
+          "${only_args[@]}"
+        code=$?
+        set -e
+        echo "code=$code" >> "$GITHUB_OUTPUT"
+        echo "report=$report" >> "$GITHUB_OUTPUT"
+        if [ -f "$report/verification.json" ]; then
+          python3 - "$report/verification.json" >> "$GITHUB_OUTPUT" <<'EOF'
+        import json, sys
+        r = json.load(open(sys.argv[1]))["results"]
+        for key, status in (("verified", "VERIFIED"), ("mismatch", "MISMATCH"),
+                            ("needs_human", "NEEDS_HUMAN")):
+            print(f"{key}={sum(x['status'] == status for x in r)}")
+        EOF
+          cat "$report/verification.md" >> "$GITHUB_STEP_SUMMARY"
+        fi
+
+    - name: Upload report
+      if: always() && inputs.upload-report == 'true' && steps.verify.outputs.report != ''
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs.artifact-name }}
+        path: ${{ steps.verify.outputs.report }}
+        if-no-files-found: ignore
+
+    - name: Stop SQL Server
+      if: always()
+      shell: bash
+      run: docker rm -f parity-mssql-ci >/dev/null 2>&1 || true
+
+    - name: Result
+      shell: bash
+      env:
+        CODE: ${{ steps.verify.outputs.code }}
+      run: |
+        case "$CODE" in
+          0) echo "Parity: nothing in fail-on." ;;
+          1) echo "::error::Parity: a procedure's status is in fail-on (see the job summary)."; exit 1 ;;
+          *) echo "::error::Parity could not verify (exit $CODE); see the Verify step log."; exit "${CODE:-2}" ;;
+        esac

@@ -1,0 +1,59 @@
+# Self-test of the Parity verify action (action.yml): the committed sample models must pass,
+# and a copy with a planted bug must fail. No model calls, nothing billed.
+name: Action test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: action-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  passes:
+    name: Sample models pass
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+        with:
+          models: docs/sample
+          legacy: fixtures/legacy
+          artifact-name: parity-sample
+
+  fails:
+    name: Planted bug fails
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy the sample models and drop the VARCHAR(6) truncation
+        run: |
+          mkdir -p "$RUNNER_TEMP/mutant"
+          cp -R docs/sample/models "$RUNNER_TEMP/mutant/"
+          f="$RUNNER_TEMP/mutant/models/marts/order_size_bands.sql"
+          sed -i "s/left('unknown', 6)/'unknown'/" "$f"
+          ! grep -q "left('unknown', 6)" "$f"
+      - uses: ./
+        id: parity
+        continue-on-error: true
+        with:
+          models: ${{ runner.temp }}/mutant
+          legacy: fixtures/legacy
+          only: "03"
+          artifact-name: parity-mutant
+      - name: The action must have failed on MISMATCH
+        env:
+          OUTCOME: ${{ steps.parity.outcome }}
+          MISMATCH: ${{ steps.parity.outputs.mismatch }}
+        run: |
+          echo "outcome=$OUTCOME mismatch=$MISMATCH"
+          test "$OUTCOME" = failure
+          test "$MISMATCH" = 1

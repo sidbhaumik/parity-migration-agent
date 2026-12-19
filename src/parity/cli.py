@@ -151,6 +151,79 @@ def triage(
         typer.echo(str(out))
 
 
+@app.command()
+def verify(
+    project_dir: Annotated[
+        Path, typer.Argument(help="Folder with models/ (a parity migrate run or your own).")
+    ],
+    legacy_dir: Annotated[
+        Path, typer.Option("--legacy", help="Folder with schema.sql and procedures/.")
+    ] = Path("fixtures/legacy"),
+    fail_on: Annotated[
+        str, typer.Option(help="Statuses that fail: mismatch, needs_human (comma list).")
+    ] = "mismatch",
+    seeds: Annotated[str, typer.Option(help="Seed numbers for the generated sets.")] = "0,1",
+    only: Annotated[
+        list[str] | None, typer.Option(help="Verify only these procedures (name or prefix).")
+    ] = None,
+    quick: Annotated[
+        bool, typer.Option(help="Smoke test on 3 seed sets instead of all of them.")
+    ] = False,
+    out: Annotated[
+        Path | None, typer.Option("--out", help="Report folder (default: PROJECT_DIR).")
+    ] = None,
+) -> None:
+    """Re-verify a models folder against the legacy procedures. No model calls.
+
+    Exit 0 when nothing fails, 1 when a procedure's status is in --fail-on, 2 on bad input or
+    when SQL Server is unreachable."""
+    from parity.verify.mssql import MssqlUnavailable
+    from parity.verify_run import parse_fail_on, verify_models, write_verify_reports
+
+    try:
+        fail = parse_fail_on(fail_on)
+        seed_numbers = [int(s) for s in seeds.split(",") if s.strip()]
+        report = verify_models(project_dir, legacy_dir, seeds=seed_numbers, only=only or [],
+                               quick=quick, log=lambda m: typer.echo(m, err=True))  # fmt: skip
+    except (ValueError, FileNotFoundError, MssqlUnavailable) as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(2) from None
+    j, m = write_verify_reports(report, out or project_dir)
+    c = report.counts()
+    typer.echo(
+        f"{c['VERIFIED']} VERIFIED, {c['MISMATCH']} MISMATCH, {c['NEEDS_HUMAN']} NEEDS_HUMAN, "
+        f"{len(report.no_models)} without models. Reports: {m}, {j}"
+    )
+    failed = report.failed(fail)
+    if failed:
+        typer.echo(f"FAILED ({', '.join(sorted(fail))}): {', '.join(failed)}", err=True)
+        raise typer.Exit(1)
+
+
+@app.command()
+def mcp(
+    legacy: Annotated[
+        list[Path],
+        typer.Option("--legacy", help="Legacy folder callers may use, by its folder name."),
+    ],
+    root: Annotated[
+        list[Path], typer.Option("--root", help="Folder that model folders must be under.")
+    ],
+) -> None:
+    """Serve triage and verify to other agents over MCP (stdio). No migrate tool.
+
+    Needs the extra: uv sync --extra mcp."""
+    from parity.mcp_server import ParityTools, ServerConfig, build_server
+
+    try:
+        config = ServerConfig.build(legacy, root)
+        server = build_server(ParityTools(config))
+    except (ValueError, ImportError) as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(2) from None
+    server.run()
+
+
 @app.command("verify-target")
 def verify_target(
     target: Annotated[str, typer.Argument(help="Target engine. Only 'databricks' for now.")],
