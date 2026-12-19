@@ -209,6 +209,13 @@ Model files go through the same guard as the agent's writes. It writes
 uv run parity verify docs/sample --legacy fixtures/legacy
 ```
 
+![parity verify passes the 7 sample models, then fails with exit code 1 after a one-line "cleanup" changes a model's output](docs/verify.gif)
+
+*A real run (idle time trimmed), no model calls. All 7 sample models verify. Then someone
+"tidies" `left('unknown', 6)` to `'unknown'`. The line looks pointless, but the legacy table
+stores `channel` in 6 characters, so SQL Server returns `unknow`. `parity verify` catches it
+on 10 of 19 seed sets and exits 1, which is what fails CI.*
+
 **GitHub Action.** `action.yml` starts a throwaway SQL Server container (random password
 per run, no secrets), runs `parity verify`, puts the report in the job summary, uploads it
 as an artifact, and fails the job on MISMATCH:

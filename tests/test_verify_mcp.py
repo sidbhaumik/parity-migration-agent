@@ -108,12 +108,17 @@ def test_sample_verifies_and_mutant_mismatches(
     assert [r.status for r in good.results] == ["VERIFIED"]
     assert good.failed({"mismatch", "needs_human"}) == []
 
-    bad_dir = _copy_sample(tmp_path / "bad")
+    # Re-verify in the same folder: a previous run's work files must not get in the way.
+    bad_dir = tmp_path / "good"
+    stale = bad_dir / ".parity" / "verify" / "run" / "stale.duckdb"
+    assert stale.parent.is_dir()
+    stale.write_text("left over")
     model = bad_dir / "models" / "marts" / "order_size_bands.sql"
     model.write_text(model.read_text().replace(MUTANT_FROM, "'unknown'"))
     bad = verify_models(bad_dir, LEGACY, only=["03"], legacy_fn=legacy_fn)
     assert [r.status for r in bad.results] == ["MISMATCH"]
     assert bad.failed({"mismatch"}) == ["dbo.usp_order_size_bands"]
+    assert not stale.exists()
     j, m = write_verify_reports(bad, bad_dir)
     assert "MISMATCH" in m.read_text() and json.loads(j.read_text())["results"]
 

@@ -154,6 +154,8 @@ def verify_models(
         legacy = legacy_fn(project, seed_sets, to_verify)
         work = project_dir / ".parity" / "verify"
         dbt_project = _stage(models_dir, work / "project", project.input_tables)
+        # A previous run's DuckDB files would collide with this run's names.
+        shutil.rmtree(work / "run", ignore_errors=True)
         log("Building the models on DuckDB and diffing...")
         results = verify_project(
             project, to_verify, legacy, dbt_project, seed_sets, work_dir=work / "run"
