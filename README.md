@@ -214,7 +214,7 @@ per run, no secrets), runs `parity verify`, puts the report in the job summary, 
 as an artifact, and fails the job on MISMATCH:
 
 ```yaml
-- uses: actions/checkout@v4
+- uses: actions/checkout@v7
 - uses: sidbhaumik/parity-migration-agent@main
   with:
     models: dbt            # folder that holds models/
