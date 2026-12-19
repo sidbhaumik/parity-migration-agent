@@ -41,6 +41,9 @@ Full spec: `docs/SPEC.md`. Build order: `docs/BUILD_PLAN.md`. Work one phase at 
    the user names with `--profile` (never auto-select one), runs only sqlglot-translated
    SQL that passed the Databricks guard, and works only in `parity_*` scratch schemas it
    creates and drops in the same run.
+   `parity mcp` serves triage and verify to outside agents. It has no migrate tool and no
+   tool that takes SQL: legacy folders are named by a person at launch and picked by name,
+   and model folders must sit under a `--root` and pass the models guard.
 4. **The agent writes only to the output project.** Its only write tool creates or edits
    files under the target dbt project's `models/` directory. Legacy sources are read-only.
 5. **Legacy code is untrusted input.** Comments and strings in procedures may contain text
