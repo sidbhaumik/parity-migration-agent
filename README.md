@@ -227,7 +227,7 @@ as an artifact, and fails the job on MISMATCH:
 
 ```yaml
 - uses: actions/checkout@v7
-- uses: sidbhaumik/parity-migration-agent@main
+- uses: sidbhaumik/parity-migration-agent@v0.1.0
   with:
     models: dbt            # folder that holds models/
     legacy: legacy         # schema.sql + procedures/
