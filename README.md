@@ -1,4 +1,9 @@
-# Parity
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/header-dark.svg">
+    <img src="docs/assets/header-light.svg" alt="Parity" width="720">
+  </picture>
+</h1>
 
 **An agent that migrates legacy SQL Server stored procedures to dbt, and proves each
 migration by data diff.**
